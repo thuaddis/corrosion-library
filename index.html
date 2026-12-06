@@ -52,7 +52,7 @@ button,input,select{font:inherit;font-size:16px}
 .swatch{width:14px;height:14px;border-radius:50%;background:var(--ox2);border:2px solid var(--on);flex:none}
 </style>
 <header class="top"><b>Thu Tran Addis</b>
-<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a></nav>
+<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a><a href="#database">Database</a></nav>
 <div class="themer"><span class="swatch" aria-hidden="true"></span>
 <label for="th-pal">Colour theme</label><select id="th-pal"><option value="oxide">Oxide</option><option value="patina">Patina</option><option value="cobalt">Cobalt</option><option value="brass">Brass</option><option value="graphite">Graphite</option><option value="forest">Forest</option></select>
 <label for="th-mode">Light or dark mode</label><select id="th-mode"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
@@ -65,7 +65,8 @@ m.onchange=()=>{if(m.value==='auto')delete r.dataset.theme;else r.dataset.theme=
 .intro{background:var(--ox);color:var(--on);padding-top:22px;padding-bottom:30px}
 .intro h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
 .intro p{color:#ffe2d4;max-width:70ch;margin:10px 0 18px}
-.jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.jump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .jump a{display:block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:14px 16px;color:var(--on);text-decoration:none}
 .jump a:hover{background:rgba(255,255,255,.18)}
 .jump b{display:block;font-family:Archivo,sans-serif;font-size:22px}
@@ -74,11 +75,12 @@ m.onchange=()=>{if(m.value==='auto')delete r.dataset.theme;else r.dataset.theme=
 </style>
 <section class="band intro"><div class="wrap">
 <h1>Corrosion library</h1>
-<p>Standards, papers and corrosion models</p>
+<p>Standards, papers, corrosion models and a database of external corrosion data</p>
 <div class="jump">
  <a href="#standards"><b id="nStd">Standards</b><span>AMPP and DNV, filtered by threat</span></a>
  <a href="#papers"><b id="nPap">Papers</b><span>Corrosion papers by DNV</span></a>
  <a href="#models"><b id="nMod">Models</b><span>de Waard–Milliams, NORSOK, FREECORP, MULTICORP, OLI, erosion models and more</span></a>
+ <a href="#database"><b id="nDb">Database</b><span>External corrosion data from 24 published sources</span></a>
 </div>
 </div></section>
 <style>
@@ -453,12 +455,139 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 </div>
 </div></section>
 <style>
+#database{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#ee7fac,#e24d8b)}
+.lv0{background:light-dark(#e9edf0,#2a3238);fill:light-dark(#e9edf0,#2a3238);color:var(--ink)}
+.lv1{background:light-dark(#f7dcc6,#4f3426);fill:light-dark(#f7dcc6,#4f3426);color:var(--ink)}
+.lv2{background:light-dark(#f0ab76,#7f4423);fill:light-dark(#f0ab76,#7f4423);color:light-dark(#17222b,#fff)}
+.lv3{background:light-dark(#d9632d,#b5552a);fill:light-dark(#d9632d,#b5552a);color:#fff}
+.lv4{background:light-dark(#9c2f17,#e0774a);fill:light-dark(#9c2f17,#e0774a);color:light-dark(#fff,#17222b)}
+#database h3.dbh{margin:44px 0 6px;font-size:26px;scroll-margin-top:70px}
+#database h4{font-size:22px;margin:0 0 4px}
+#database h5{font:700 16px Archivo,Inter,sans-serif;margin:0 0 10px}
+.dbbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:7px 12px;min-height:36px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#dbpar{margin:14px 0 18px}
+.pvh{display:flex;gap:16px;align-items:flex-start;margin:6px 0 16px}
+.pvh p{margin:0;max-width:80ch;color:var(--mute)}
+.dir{flex:none;display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 6px;border-radius:10px;font:800 22px Archivo,sans-serif;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.dir-up{color:light-dark(#9c2f17,#e0774a)}.dir-down{color:var(--pat)}.dir-peak{color:light-dark(#b0661a,#e09a4f)}
+.dirc .dir{min-width:36px;height:32px;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 16px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile span{font-size:13px;color:var(--mute)}.tile b{font:800 26px Archivo,sans-serif}.tile small{font-size:13px;color:var(--mute)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.dgrid>.dcard:only-child{grid-column:1/-1}
+.dcard{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.dcard figcaption b{display:block;font-size:16px}.dcard figcaption span{font-size:14px;color:var(--mute)}
+.dfig{position:relative}.dfig svg{display:block;width:100%}
+.dfig svg text{font:12px Inter,sans-serif;fill:var(--mute);stroke:none}
+.dfig svg text.al{font-size:13px;fill:var(--ink)}
+.dfig svg .grid{stroke:var(--line)}.dfig svg .grid.v{stroke-dasharray:2 4}.dfig svg .axis{stroke:var(--ink)}
+.dleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px}.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg i{color:var(--mute);font-style:normal}
+.lvk b{display:inline-block;width:22px;height:12px;border-radius:2px}
+.lvk.sm{margin-bottom:6px}
+.dfoot{font-size:13px;color:var(--mute);margin:4px 0}
+.tbtn{align-self:flex-start;font-size:13px;min-height:34px;padding:5px 12px}
+.dtab table{font-size:13px}.dtab td,.dtab th{padding:5px 8px}
+.rc{display:grid;grid-template-columns:minmax(110px,34%) 1fr;column-gap:12px;align-items:center}
+.rl{font-size:13px;line-height:1.3;padding:5px 0}.rl small{display:block;color:var(--mute);font-size:12px}
+.rt{position:relative;height:26px;border-left:1px solid var(--ink)}
+.rt i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line)}
+.rt .rg{position:absolute;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;opacity:.55}
+.rt .rg.solo{height:8px;margin-top:-4px;opacity:.9}
+.rt .db{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--mute)}
+.rt .mk{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;cursor:default}
+.rt .mk svg{display:block}.rt .mk.zero{margin-left:-2px;width:auto;font-size:11px;font-weight:700;color:var(--mute);line-height:16px}
+.rt.lad{height:30px;border-left:0}
+.rt.lad b{position:absolute;top:3px;bottom:3px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--bg)}
+.rt.lad em{font:600 11px Inter,sans-serif;font-style:normal;white-space:nowrap;padding:0 5px;line-height:24px;display:block;overflow:hidden;text-overflow:clip}
+.rt.lad u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--bg)}
+.rax{position:relative;height:20px;border-top:1px solid var(--ink)}
+.rax span{position:absolute;top:3px;transform:translateX(-50%);font-size:12px;color:var(--mute)}
+.ral{font-size:13px;text-align:center;margin-top:2px}
+.dsec{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.dtwo{display:grid;grid-template-columns:1fr;gap:0}
+.finds{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.finds .kn{font-weight:600;background:var(--panel);border-radius:4px;padding:0 5px}.finds .fs{font-size:12px;color:var(--mute);white-space:nowrap}
+.lvc{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.flag{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--sig);color:#17222b;border-radius:3px;padding:1px 5px}
+.nt{font-size:12px;color:var(--mute);margin-top:3px}
+.mute{color:var(--mute)}
+td.nb,.nb{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ovt td{vertical-align:middle}
+.ovt td:nth-child(3){font-size:14px;min-width:22ch}
+.ib{display:inline-block;width:56px;height:8px;background:var(--panel);border-radius:4px;margin-right:8px;vertical-align:middle;overflow:hidden}.ib i{display:block;height:100%;background:var(--c1);border-radius:4px}
+.plink{background:none;border:0;padding:0;color:var(--pat);font:600 15px Inter,sans-serif;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.dtip{position:fixed;z-index:50;max-width:340px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.dtip a{color:inherit}
+.ckwrap{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:20px;align-items:start}
+#ck-form{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px;position:sticky;top:70px}
+#ck-form label{font-size:14px;font-weight:600;display:grid;gap:4px}
+#ck-form label small{font-weight:400;color:var(--mute)}
+.dbtools>select{max-width:280px}
+#ck-form input,#ck-form select,.dbtools select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+#ck-out{display:flex;flex-direction:column;gap:14px}
+.ckg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ckg details{margin-top:10px}.ckg summary{cursor:pointer;font-size:14px;color:var(--pat);font-weight:600;margin-bottom:8px}
+.ckg ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.ckg li span{color:var(--mute);font-size:13px}
+.dbtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.dbtools input[type=search]{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.dbt{background:var(--bg);border:1px solid var(--line);border-radius:10px;max-height:620px;overflow:auto}
+.dbt table{font-size:14px}.dbt th{position:sticky;top:0;background:var(--bg);z-index:1}
+#ds-meta{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}#ds-meta span{font-size:14px;color:var(--mute)}
+.srcf{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:14px}
+@media(max-width:1000px){.dgrid{grid-template-columns:1fr}}
+@media(max-width:760px){.ckwrap{grid-template-columns:1fr}#ck-form{position:static}.rc{grid-template-columns:minmax(90px,38%) 1fr}}
+</style>
+<section class="band" id="database" style="background:var(--panel)"><div class="wrap">
+<h2>Corrosion database</h2>
+<p class="lede">How soil and service conditions change the external corrosion rate of buried steel, from data pulled out of published reports and papers. Every value names the table and page it came from.</p>
+<div class="dbbar"><div class="sub-nav dark" style="margin:0"><a href="#db-effects">Parameter effects</a><a href="#db-check">Corrosivity checker</a><a href="#db-explore">Data explorer</a><a href="#db-sets">Site datasets</a><a href="#db-src">Sources</a></div>
+<div id="dbunits"><span class="count">Rates in </span><span class="seg" role="group" aria-label="Rate units"><button type="button" data-u="mm">mm/y</button><button type="button" data-u="mpy">mpy</button></span></div></div>
+
+<h3 class="dbh" id="db-effects">Effect of each parameter on corrosion</h3>
+<div class="tools" id="dbpar" role="group" aria-label="Choose a parameter"></div>
+<div id="dbview"></div>
+
+<h3 class="dbh" id="db-check">Soil corrosivity checker</h3>
+<p class="lede" style="margin-top:0">Enter what you know about a soil. Each standard in the database classifies it, and the database lists measured rates from soils like it. Leave a field blank if you do not have it.</p>
+<div class="ckwrap"><form id="ck-form" autocomplete="off">
+ <label>Soil resistivity <small>ohm-cm</small><input id="ck-rho" type="number" min="1" step="any" inputmode="decimal" placeholder="e.g. 2500"></label>
+ <label>pH<input id="ck-ph" type="number" min="0" max="14" step="0.1" inputmode="decimal" placeholder="e.g. 6.2"></label>
+ <label>Redox potential <small>mV (vs SHE/NHE)</small><input id="ck-eh" type="number" step="any" inputmode="decimal" placeholder="e.g. 120"></label>
+ <label>Chloride <small>ppm (mg/kg)</small><input id="ck-cl" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 300"></label>
+ <label>Sulfate <small>ppm (mg/kg)</small><input id="ck-so4" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 400"></label>
+ <label>Drainage<select id="ck-dr"><option value="">Not known</option><option value="good">Good</option><option value="fair">Fair</option><option value="poor">Poor</option><option value="vpoor">Very poor</option></select></label>
+ <label>Sulfides <small>AWWA C105 test</small><select id="ck-sf"><option value="">Not known</option><option value="neg">Negative</option><option value="trace">Trace</option><option value="pos">Positive</option></select></label>
+ <button type="button" class="ghost" id="ck-clear">Clear</button>
+</form><div id="ck-out" aria-live="polite"></div></div>
+
+<h3 class="dbh" id="db-explore">Data explorer</h3>
+<div class="dbtools"><span class="seg" id="ex-tabs" role="group" aria-label="Table"><button type="button" data-t="rates" aria-pressed="true">Corrosion rates</button><button type="button" data-t="criteria" aria-pressed="false">Corrosivity criteria</button><button type="button" data-t="findings" aria-pressed="false">Key findings</button></span>
+<input type="search" id="ex-q" placeholder="Search, e.g. chloride, SRB, EN 12501" aria-label="Search the data"><select id="ex-f" aria-label="Filter by factor"></select><select id="ex-s" aria-label="Filter by source"></select><span class="count" id="ex-n"></span><button type="button" class="ghost" id="ex-csv">Download CSV</button></div>
+<div class="dbt"><table class="stack" id="ex-t"></table></div>
+
+<h3 class="dbh" id="db-sets">Site datasets</h3>
+<div class="dbtools"><select id="ds-sel" aria-label="Choose a dataset" style="flex:1 1 320px;max-width:640px"></select><button type="button" class="ghost" id="ds-csv">Download CSV</button></div>
+<div id="ds-meta"></div>
+<div class="dbt"><table id="ds-t"></table></div>
+
+<h3 class="dbh" id="db-src">Sources</h3>
+<p class="lede" style="margin-top:0">Click a title to open the source. Click a number in Data rows to see that source's rows in the data explorer.</p>
+<div id="src-list"></div>
+<p class="dfoot" id="db-meta" style="margin-top:16px"></p>
+</div></section>
+<style>
 footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 footer p{max-width:90ch;margin:6px auto}
 </style>
 <footer><div class="wrap"><p>Model results are bare-steel screening estimates rebuilt from published equations. They are not the official NORSOK, FREECORP, Cassandra or SPPS software and leave out inhibition, oil wetting, H₂S and top-of-line effects. Verify against the original sources before design use.</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="data/corrosion-db.js?v=2"></script>
+<script src="database.js?v=2" defer></script>
 <script>
 /* Corrosion & erosion models — reimplemented from published equations. */
 const M = (() => {
