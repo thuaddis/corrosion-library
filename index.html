@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrosion Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE  work: an engineer's reference desk, dense and exact
+   IDEA   a corrosion coupon rack: oxide-red field, bare steel below, patina for the second voice
+   PICTURE live corrosion-rate-vs-temperature chart for four models, inputs beside it
+   COLOUR oxide red field #a8401c, steel ink #17222b on white, patina #0e7c72, signal yellow #f2b705 for the marker
+   TYPE   Archivo 800 display + Inter text
+   LAYOUT laptop: inputs | chart | readouts in the red band; phone: title, chart, readouts, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#17222b,#e7ecef);--mute:light-dark(#5a6670,#9aa6af);--line:light-dark(#dfe4e8,#2a3238);--panel:light-dark(#f4f6f7,#192024);--ox:light-dark(#a8401c,#6e2810);--ox2:light-dark(#c8562b,#d36a3d);--pat:light-dark(#0e7c72,#3fb8ab);--steel:light-dark(#4b6476,#8fa9bb);--sig:#f2b705;--on:#fff7f2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px}
+a{color:var(--pat)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:68ch;color:var(--mute);margin:10px 0 22px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--ox);color:var(--on);display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.top b{font-family:Archivo,sans-serif;font-size:18px}
+.top nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.top nav a{color:var(--on);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500}
+.top nav a:hover{background:rgba(255,255,255,.14)}
+</style>
+<header class="top"><b>Corrosion Library</b>
+<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a></nav></header>
+
+<style>
+.intro{background:var(--ox);color:var(--on);padding-top:22px;padding-bottom:30px}
+.intro h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+.intro p{color:#ffe2d4;max-width:70ch;margin:10px 0 18px}
+.jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.jump a{display:block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:14px 16px;color:var(--on);text-decoration:none}
+.jump a:hover{background:rgba(255,255,255,.18)}
+.jump b{display:block;font-family:Archivo,sans-serif;font-size:22px}
+.jump span{font-size:14px;color:#ffe2d4}
+@media(max-width:640px){.jump{grid-template-columns:1fr}}
+</style>
+<section class="band intro"><div class="wrap">
+<h1>Corrosion library</h1>
+<p>Standards, papers and corrosion models</p>
+<div class="jump">
+ <a href="#standards"><b id="nStd">Standards</b><span>AMPP and DNV, filtered by threat</span></a>
+ <a href="#papers"><b id="nPap">Papers</b><span>Corrosion papers by DNV</span></a>
+ <a href="#models"><b id="nMod">Models</b><span>de Waard–Milliams, NORSOK, FREECORP, MULTICORP, OLI, erosion models and more</span></a>
+</div>
+</div></section>
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+.tools input[type=search]{flex:1 1 260px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.code{white-space:nowrap;font-weight:600}
+td.get a{white-space:nowrap;font-weight:500}
+.org{font:600 12px Inter,sans-serif;padding:2px 7px;border-radius:4px;color:#fff}
+.org.AMPP{background:var(--ox2)}.org.DNV{background:var(--steel)}
+.count{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}td.code{white-space:normal}}
+</style>
+<section class="band" id="standards"><div class="wrap">
+<h2>AMPP and DNV standards for corrosion</h2>
+<p class="lede"><a href="https://www.ampp.org/Standards">AMPP store</a> · <a href="https://www.dnv.com/rules-standards/">DNV Rules and Standards</a></p>
+<div class="tools"><input type="search" id="sq" placeholder="Search number or title, e.g. CP, MIC, SP0169" aria-label="Search standards"><span class="count" id="scount"></span></div>
+<div class="tools" id="schips" role="group" aria-label="Filter standards"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Body</th><th>Number</th><th>Title</th><th>Area</th></tr></thead><tbody id="stbody"></tbody></table></div>
+</div></section>
+<style>
+.mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 8px}
+.paper[hidden]{display:none}
+.paper{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.paper .t{font-weight:600;font-size:16px;line-height:1.35}
+.paper .a{font-size:14px;color:var(--mute)}
+.paper .s{font-size:15px;margin:2px 0}
+.paper .f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:6px}
+.paper .f a,.paper .f button{font-size:14px}
+.paper .f button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer}
+.yr{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;color:var(--ox2)}
+.ttag{font-size:12px;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--pat) 14%,transparent);color:var(--pat);font-weight:600}
+.dnvlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ptitle{margin:34px 0 4px;font-size:24px}
+.more{margin-top:14px}.more button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.more button:hover{border-color:var(--ink)}
+@media(max-width:1000px){.dnvlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.mine,.dnvlist{grid-template-columns:1fr}}
+</style>
+<section class="band" id="papers" style="background:var(--panel)"><div class="wrap">
+<h2>Papers</h2>
+<h3 class="ptitle">Thu Tran Addis</h3>
+<div class="mine" id="mine"></div>
+<div class="more"><button type="button" class="ghost" id="mineMore" hidden></button></div>
+<p class="count" id="refnote"></p>
+<h3 class="ptitle">DNV authors</h3>
+<div class="tools"><input type="search" id="pq" placeholder="Search title, author or venue" aria-label="Search papers"><span class="count" id="pcount"></span></div>
+<div class="tools" id="pchips" role="group" aria-label="Filter papers by topic"></div>
+<div class="dnvlist" id="dnv"></div>
+<div class="more"><button type="button" class="ghost" id="dnvMore" hidden></button></div>
+</div></section>
+<style>
+.hero{background:var(--ox);color:var(--on);padding-top:18px}
+.hero h2{font-size:clamp(32px,4.2vw,48px)}
+.hero .benchh{font-size:22px;margin-top:22px}
+.sub-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sub-nav a{color:var(--on);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 14px;text-decoration:none;font-size:14px}
+.sub-nav a:hover{background:rgba(255,255,255,.14)}
+.sub-nav.dark{margin:0 0 16px}.sub-nav.dark a{color:var(--ink);border-color:var(--line)}.sub-nav.dark a:hover{background:var(--panel)}
+.hero .lede{color:#ffe2d4}
+.bench{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:stretch}
+.ctl,.plot{background:var(--bg);color:var(--ink);border-radius:10px;padding:16px}
+.plot{display:flex;flex-direction:column}.plot .fig{flex:1}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin-top:12px}
+.ctl label span{font-weight:400;color:var(--mute);white-space:nowrap}
+.ctl input[type=range]{width:100%;accent-color:var(--ox2);height:28px}
+.ctl .row{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+.ctl .row input[type=checkbox]{width:20px;height:20px;accent-color:var(--pat)}
+.ctl .sub{font-size:13px;color:var(--mute);margin-top:12px}
+.reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);margin:12px -16px -16px;border-radius:0 0 10px 10px;overflow:hidden}
+.reads div{background:var(--bg);padding:10px 14px}
+.reads small{display:block;font-size:13px;color:var(--mute)}
+.reads strong{font-family:Archivo,sans-serif;font-size:clamp(22px,2.6vw,32px);white-space:nowrap}
+.reads i{display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lab{font-weight:600}
+.note{font-size:13px;color:#ffd9c8;margin-top:12px}
+@media(max-width:760px){.bench{grid-template-columns:1fr}.plot{order:-1}.reads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.msum{background:var(--bg)}
+.msum table td:first-child{min-width:12em}
+.msum td a{white-space:nowrap}
+</style>
+<section class="band msum" id="models"><div class="wrap">
+<h2>Models</h2>
+<p class="lede">All the corrosion and erosion models you are likely to meet, what each covers, and whether you can run it on this page.</p>
+<div class="sub-nav dark"><a href="#bench">CO₂ model comparison</a><a href="#m-echem">FREECORP calculator</a><a href="#m-norsok">NORSOK calculator</a><a href="#cards">Model reference</a><a href="#erosion">Sand erosion</a></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Developer</th><th>Type</th><th>What it covers</th><th>Access</th><th>On this page</th></tr></thead><tbody><tr><td><b>de Waard–Milliams (1975)</b></td><td>Shell</td><td>Semi-empirical</td><td>CO₂ partial pressure and temperature; the original nomogram</td><td>Published</td><td><a href="#bench">Runs in comparison</a></td></tr><tr><td><b>de Waard–Lotz–Milliams (1991/1993)</b></td><td>Shell</td><td>Semi-empirical</td><td>Adds CO₂ fugacity, FeCO₃ scale factor, glycol and pH corrections</td><td>Published</td><td><a href="#bench">Runs in comparison</a></td></tr><tr><td><b>de Waard–Lotz–Dugstad (1995)</b></td><td>Shell / IFE</td><td>Semi-empirical</td><td>Adds flow: reaction resistance in series with mass transfer, plus a pH term</td><td>Published</td><td><a href="#bench">Runs in comparison</a></td></tr><tr><td><b>NORSOK M-506</b></td><td>IFE for Norwegian operators</td><td>Empirical</td><td>CO₂ fugacity, temperature (5–150 °C), pH, wall shear stress, glycol; fitted to loop data</td><td>Free standard and spreadsheet</td><td><a href="#m-norsok">Calculator</a></td></tr><tr><td><b>BP Cassandra</b></td><td>BP</td><td>Semi-empirical</td><td>BP implementation of de Waard 93/95 with BP pH model, multiphase flow and inhibitor availability</td><td>BP internal</td><td><a href="#m-cass">Public core runs</a></td></tr><tr><td><b>Shell HYDROCOR</b></td><td>Shell</td><td>Semi-empirical</td><td>de Waard basis with scale, oil wetting, flow and H₂S corrections, linked to Shell flow tools</td><td>Shell internal</td><td><a href="#m-shell">Described</a></td></tr><tr><td><b>ECE</b></td><td>Intetech</td><td>Semi-empirical</td><td>de Waard-based; CO₂, H₂S, organic acids, inhibitor and glycol options</td><td>Commercial</td><td><a href="#m-other">Described</a></td></tr><tr><td><b>Predict</b></td><td>Honeywell (ex-InterCorr)</td><td>Semi-empirical / expert system</td><td>Sweet and sour corrosion with oil-wetting and flow factors</td><td>Commercial</td><td><a href="#m-other">Described</a></td></tr><tr><td><b>KSC</b></td><td>IFE (Kjeller JIPs)</td><td>Mechanistic</td><td>CO₂ corrosion with transport and FeCO₃ film formation</td><td>JIP members</td><td><a href="#m-other">Described</a></td></tr><tr><td><b>Corplus / Lipucor</b></td><td>Total</td><td>Semi-empirical</td><td>Operator models with scale and flow factors</td><td>Total internal</td><td><a href="#m-other">Described</a></td></tr><tr><td><b>Nesic electrochemical (1996)</b></td><td>IFE (Nesic, Postlethwaite, Olsen)</td><td>Mechanistic</td><td>Individual cathodic and anodic reactions with mass transfer and CO₂ hydration limits</td><td>Published</td><td><a href="#m-echem">Calculator</a></td></tr><tr><td><b>FREECORP 1.0 / 2.0</b></td><td>Ohio University ICMT</td><td>Mechanistic (steady state; 2.0 adds transient)</td><td>CO₂, H₂S, organic acids, O₂; open source</td><td>Free download</td><td><a href="#m-echem">Calculator (2.0 parameters)</a></td></tr><tr><td><b>MULTICORP</b></td><td>Ohio University ICMT</td><td>Mechanistic, transient</td><td>Species transport through porous FeCO₃/FeS layers, multiphase flow, water wetting, localized and top-of-line corrosion</td><td>JIP members</td><td><a href="#m-multi">Described</a></td></tr><tr><td><b>OLI Studio Corrosion Analyzer</b></td><td>OLI Systems</td><td>Thermodynamic + electrochemical</td><td>Full aqueous speciation (MSE), rates for steels and CRAs, Pourbaix diagrams, scaling</td><td>Commercial</td><td><a href="#m-oli">Described</a></td></tr><tr><td><b>Tulsa E/CRC / SPPS</b></td><td>University of Tulsa</td><td>Semi-mechanistic erosion</td><td>Sand erosion in elbows, tees, chokes from particle impact velocity</td><td>JIP members</td><td><a href="#erosion">Simplified version runs</a></td></tr><tr><td><b>DNV-RP-O501</b></td><td>DNV</td><td>Empirical erosion</td><td>Sand erosion in bends, tees, welds, reducers, straight pipe</td><td>DNV RP and software</td><td><a href="#erosion">Bend model runs</a></td></tr><tr><td><b>Salama (2000)</b></td><td>Conoco</td><td>Empirical erosion</td><td>One-line bend erosion rate and sand-limited velocity</td><td>Published</td><td><a href="#erosion">Runs</a></td></tr><tr><td><b>API RP 14E</b></td><td>API</td><td>Velocity limit</td><td>Erosional velocity for clean service; no sand term</td><td>Published</td><td><a href="#erosion">Runs</a></td></tr></tbody></table></div>
+</div></section>
+<section class="band hero" id="bench"><div class="wrap">
+<h3 class="benchh" style="margin-top:0">de Waard–Milliams model</h3>
+<p class="lede">Move a slider and all four models update together. Each model is described, with equations and papers, further down.</p>
+<div class="bench">
+ <div class="ctl" id="ctl">
+  <label for="t">Temperature <span id="tv"></span></label><input id="t" type="range" min="5" max="150" step="1" value="60">
+  <label for="p">Total pressure <span id="pv"></span></label><input id="p" type="range" min="1" max="200" step="1" value="20">
+  <label for="x">CO₂ in gas <span id="xv"></span></label><input id="x" type="range" min="0" max="3" step="0.01" value="1">
+  <label for="u">Liquid velocity <span id="uv"></span></label><input id="u" type="range" min="0.2" max="10" step="0.1" value="2">
+  <label for="d">Pipe ID <span id="dv"></span></label><input id="d" type="range" min="50" max="900" step="1" value="254">
+  <label for="nacl">NaCl <span id="naclv"></span></label><input id="nacl" type="range" min="0" max="10" step="0.5" value="3">
+  <label for="hco3">Bicarbonate <span id="hco3v"></span></label><input id="hco3" type="range" min="0" max="2000" step="10" value="100">
+  <div class="row"><input type="checkbox" id="phman"><label for="phman" style="margin:0">Set pH by hand</label></div>
+  <label for="ph">pH <span id="phv"></span></label><input id="ph" type="range" min="3.5" max="6.5" step="0.05" value="5" disabled>
+  <div class="row"><input type="checkbox" id="scale" checked><label for="scale" style="margin:0">Apply FeCO₃ scale factor</label></div>
+  <p class="sub" id="derived"></p>
+ </div>
+ <div class="plot">
+  <div class="fig" id="fig1"><svg id="s1" role="img" aria-label="Corrosion rate against temperature for four models"></svg></div>
+  <div class="reads" id="reads"></div>
+ </div>
+</div>
+<p class="note">pH is calculated from CO₂, bicarbonate and NaCl with the FREECORP 2.0 equilibria unless you set it by hand. All rates are bare-steel, uninhibited, for screening only.</p>
+</div></section>
+<style>
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+#cards .models{margin-top:0}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.card.wide{grid-column:1/-1}
+.card h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tag{font:600 13px Inter,sans-serif;padding:2px 8px;border-radius:20px;background:var(--panel);color:var(--mute);letter-spacing:0}
+.tag.run{background:color-mix(in srgb,var(--pat) 16%,transparent);color:var(--pat)}
+.card p{margin:10px 0}
+.eq{background:var(--panel);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-x:auto;font-size:15px}
+.card ul{padding-left:18px;margin:8px 0;font-size:15px}
+.card li{margin:4px 0}
+.out{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.out b{font-family:Archivo,sans-serif;font-size:22px;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.seg button{border:0;background:transparent;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pat);color:#fff}
+@media(max-width:900px){.models,.two{grid-template-columns:1fr}}
+</style>
+<style>
+a.tag.run{text-decoration:none}a.tag.run:hover{text-decoration:underline}
+.fc{background:var(--panel);border-radius:10px;padding:16px;margin:14px 0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 16px}
+.fgrid label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.in input{border:0;background:transparent;color:var(--ink);padding:10px;min-height:44px;width:100%}
+.in em{font-style:normal;color:var(--mute);font-weight:400;font-size:14px;padding-right:10px;white-space:nowrap}
+.in:focus-within{outline:3px solid var(--sig)}
+.in input:focus-visible{outline:0}
+.in.bad{border-color:#d1242f}
+.frow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--pat)}
+.go{background:var(--ox2);color:#fff;border:0;border-radius:8px;padding:10px 26px;min-height:44px;font-weight:600;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.ferr{color:#d1242f;font-size:14px;margin:8px 0 0;min-height:0}
+.big{font-size:15px;color:var(--mute)}.big b{display:block;font-family:Archivo,sans-serif;font-size:clamp(36px,5vw,52px);color:var(--ink);line-height:1.05}
+.mini{font-size:14px;margin:10px 0}.mini td{padding:5px 8px}.mini td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.logh{display:flex;gap:10px;align-items:center;margin:18px 0 6px}.logh h3{margin-right:auto}
+#f_log td{font-variant-numeric:tabular-nums}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<section class="band" id="cards"><div class="wrap">
+<div class="models">
+
+<article class="card wide" id="m-echem">
+ <h3>FREECORP <span class="tag">Mechanistic</span><span class="tag run">Enter your case below</span></h3>
+ <p>Each cathodic reaction (H⁺, H₂CO₃, H₂O reduction) and iron oxidation is a Tafel line limited by mass transfer or by the slow CO₂ hydration step; the corrosion rate is set where anodic and total cathodic current balance. Parameters are those published for FREECORP 2.0. Type your conditions and press Run; each run is added to the table so you can compare cases.</p>
+ <form class="fc" id="fc" novalidate>
+  <div class="fgrid">
+   <label>Temperature<span class="in"><input id="f_t" type="number" step="any" value="60" min="5" max="150"><em>°C</em></span></label>
+   <label>Total pressure<span class="in"><input id="f_p" type="number" step="any" value="10" min="1" max="300"><em>bar</em></span></label>
+   <label>CO₂ in gas<span class="in"><input id="f_x" type="number" step="any" value="10" min="0" max="100"><em>mol%</em></span></label>
+   <label>Flow velocity<span class="in"><input id="f_u" type="number" step="any" value="1" min="0.05" max="20"><em>m/s</em></span></label>
+   <label>Pipe ID<span class="in"><input id="f_d" type="number" step="any" value="100" min="10" max="1500"><em>mm</em></span></label>
+   <label>NaCl<span class="in"><input id="f_nacl" type="number" step="any" value="3" min="0" max="25"><em>wt%</em></span></label>
+   <label>Bicarbonate<span class="in"><input id="f_hco3" type="number" step="any" value="0" min="0" max="20000"><em>mg/L</em></span></label>
+   <label>Fe²⁺<span class="in"><input id="f_fe" type="number" step="any" value="0" min="0" max="1000"><em>mg/L</em></span></label>
+   <label>pH (blank = calculate)<span class="in"><input id="f_ph" type="number" step="any" placeholder="calc." min="2.5" max="7.5"><em>&nbsp;</em></span></label>
+  </div>
+  <div class="frow">
+   <span class="seg" role="group" aria-label="Carbonic acid mechanism"><button type="button" id="dirOn" aria-pressed="true">Direct H₂CO₃ reduction</button><button type="button" id="dirOff" aria-pressed="false">Buffering only</button></span>
+   <label class="chk"><input type="checkbox" id="f_sc"> FeCO₃ scale factor</label>
+   <button type="submit" class="go">Run</button><button type="button" class="ghost" id="f_reset">Reset</button>
+  </div>
+  <p class="ferr" id="ferr" role="alert"></p>
+ </form>
+ <div class="two">
+  <div>
+   <div class="big" id="f_out"></div>
+   <table class="mini"><tbody id="f_tab"></tbody></table>
+   <p style="font-size:14px;color:var(--mute)">“Buffering only” follows your 2015 finding that H₂CO₃ raises the limiting current but adds no charge-transfer current (Tran, Brown and Nesic). The toggle also applies to the electrochemical line in the comparison above.</p>
+  </div>
+  <div><div class="fig" id="fig2" style="min-height:330px"><svg id="s2" role="img" aria-label="Polarization curves at the corrosion potential"></svg></div></div>
+ </div>
+ <div class="logh"><h3 style="font-size:17px">Runs</h3><button type="button" class="ghost" id="f_copy">Copy as CSV</button><button type="button" class="ghost" id="f_clear">Clear</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>T, °C</th><th>P, bar</th><th>CO₂, mol%</th><th>pCO₂, bar</th><th>v, m/s</th><th>ID, mm</th><th>NaCl, %</th><th>HCO₃⁻, mg/L</th><th>pH</th><th>Mechanism</th><th>CR, mm/y</th></tr></thead><tbody id="f_log"></tbody></table></div>
+ <details><summary>Equations</summary>
+  <div class="eq">i_{c}=\left(\dfrac{1}{i_{0}10^{-\eta/b_c}}+\dfrac{1}{i_{lim}}\right)^{-1},\quad i_{lim,H^+}=k_mF[H^+],\quad i_{lim,r}=F[CO_2]\sqrt{D_{H_2CO_3}K_{hyd}k_{f,hyd}}</div>
+  <div class="eq">i_{Fe}=i_{0,Fe}\,10^{(E-E_{rev,Fe})/b_a},\qquad \textstyle\sum i_c(E_{corr})=i_{Fe}(E_{corr}),\qquad CR=1.155\,i_{corr}</div>
+  <div class="eq">Sh=0.0165\,Re^{0.86}Sc^{0.33}\ (\text{pipe}),\quad i_0=i_{0,ref}\left(\tfrac{c}{c_{ref}}\right)^{a}e^{-\frac{\Delta H}{R}\left(\frac1T-\frac1{T_{ref}}\right)}</div>
+  <p style="font-size:14px;color:var(--mute)">i₀,ref at 20 °C: H⁺ 0.03 A/m² (10⁻⁴ M, order 0.5, ΔH 30 kJ/mol); H₂CO₃ 0.014 A/m² (10⁻⁴ M, ΔH 50 kJ/mol); H₂O 2×10⁻⁵ A/m²; Fe 1 A/m² (ΔH 37.5 kJ/mol, b<sub>a</sub> = 2.303RT/1.5F, E<sub>rev</sub> −0.488 V). Equilibria: Oddo–Tomson / FREECORP 2.0.</p>
+ </details>
+ <ul>
+  <li>Nesic, Postlethwaite, Olsen (1996) An electrochemical model for prediction of corrosion of mild steel in aqueous CO₂ solutions. Corrosion 52(4):280. <a href="https://www.icmt.ohio.edu/documents/publications/8183.pdf">PDF</a></li>
+  <li>Nesic, Li, Huang, Sormaz (2009) An open source mechanistic model for CO₂/H₂S corrosion of carbon steel. CORROSION 2009, paper 09572. <a href="https://www.icmt.ohio.edu/documents/publications/8203.pdf">PDF</a></li>
+  <li>Nesic, Zheng, Jing, Navabzadeh Esmaeely, Ma. FREECORP 2.0 theoretical background and verification. <a href="https://secure.icmt.ohio.edu/web/software/public/release/FREECORPTM.pdf">PDF</a> · <a href="https://www.ohio.edu/engineering/corrosion/freecorp-2-0">Download FREECORP</a></li>
+  <li>Tran, Brown, Nesic (2015) Corrosion of mild steel in an aqueous CO₂ environment: basic electrochemical mechanisms revisited. CORROSION 2015, paper 5671.</li>
+ </ul>
+</article>
+
+<article class="card wide" id="m-norsok">
+ <h3>NORSOK M-506 <span class="tag">Empirical</span><span class="tag run">Enter your case below</span></h3>
+ <p>IFE's empirical CO₂ corrosion model for carbon steel, fitted to loop data (5–150 °C, pH 3.5–6.5, fCO₂ up to 10 bar, wall shear 1–150 Pa). Rates at the tabulated temperatures are interpolated linearly. This implementation reproduces the standard's worked values (6.309 and 11.029 mm/y) exactly. Type your conditions and press Run; each run is added to the table.</p>
+ <form class="fc" id="nc" novalidate>
+  <div class="fgrid">
+   <label>Temperature<span class="in"><input id="n_t" type="number" step="any" value="60" min="5" max="150"><em>°C</em></span></label>
+   <label>Total pressure<span class="in"><input id="n_p" type="number" step="any" value="40" min="1" max="1000"><em>bar</em></span></label>
+   <label>CO₂ in gas<span class="in"><input id="n_x" type="number" step="any" value="1" min="0.001" max="100"><em>mol%</em></span></label>
+   <label>pH (blank = calculate)<span class="in"><input id="n_ph" type="number" step="any" placeholder="calc." min="3.5" max="6.5"><em>&nbsp;</em></span></label>
+   <label>Wall shear (blank = calculate)<span class="in"><input id="n_s" type="number" step="any" placeholder="calc." min="1" max="150"><em>Pa</em></span></label>
+   <label>Flow velocity<span class="in"><input id="n_u" type="number" step="any" value="2" min="0.05" max="30"><em>m/s</em></span></label>
+   <label>Pipe ID<span class="in"><input id="n_d" type="number" step="any" value="254" min="10" max="1500"><em>mm</em></span></label>
+   <label>Pipe roughness<span class="in"><input id="n_k" type="number" step="any" value="50" min="0" max="2000"><em>µm</em></span></label>
+   <label>NaCl<span class="in"><input id="n_nacl" type="number" step="any" value="3" min="0" max="25"><em>wt%</em></span></label>
+   <label>Bicarbonate<span class="in"><input id="n_hco3" type="number" step="any" value="0" min="0" max="20000"><em>mg/L</em></span></label>
+  </div>
+  <div class="frow"><button type="submit" class="go">Run</button><button type="button" class="ghost" id="n_reset">Reset</button></div>
+  <p class="ferr" id="nerr" role="alert"></p>
+ </form>
+ <div class="two">
+  <div>
+   <div class="big" id="n_out"></div>
+   <table class="mini"><tbody id="n_tab"></tbody></table>
+  </div>
+  <div><div class="fig" style="min-height:300px"><svg id="s5" role="img" aria-label="NORSOK corrosion rate against temperature"></svg></div></div>
+ </div>
+ <div class="logh"><h3 style="font-size:17px">Runs</h3><button type="button" class="ghost" id="n_copy">Copy as CSV</button><button type="button" class="ghost" id="n_clear">Clear</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>T, °C</th><th>P, bar</th><th>CO₂, mol%</th><th>fCO₂, bar</th><th>pH</th><th>Shear, Pa</th><th>CR, mm/y</th></tr></thead><tbody id="n_log"></tbody></table></div>
+ <details><summary>Equations</summary>
+  <div class="eq">CR_t=K_t\,f_{CO_2}^{0.62}\left(\tfrac{S}{19}\right)^{0.146+0.0324\log f_{CO_2}}f(pH)_t\quad(20\text{–}150\,^\circ C)</div>
+  <div class="eq">\log a=P\,(0.0031-1.4/T),\quad f_{CO_2}=a\,p_{CO_2},\quad S=\tfrac12\rho f u^2</div>
+  <div class="eq">f=0.001375\left[1+\left(20000\tfrac{k}{D}+\tfrac{10^6}{Re}\right)^{0.33}\right]</div>
+  <p style="font-size:14px;color:var(--mute)">K<sub>t</sub>: 5 °C 0.42 · 15 °C 1.59 · 20 °C 4.762 · 40 °C 8.927 · 60 °C 10.695 · 80 °C 9.949 · 90 °C 6.250 · 120 °C 7.770 · 150 °C 5.203. At 5 and 15 °C the fugacity exponent is 0.36 (no shear term at 5 °C). The wall shear here is the single-phase water estimate; enter a multiphase value directly if you have one. pH is calculated with the FREECORP 2.0 equilibria, not the NORSOK pH routine.</p>
+ </details>
+ <ul>
+  <li>NORSOK M-506 CO₂ corrosion rate calculation model, Rev. 2 (2005); later revision 2017. <a href="https://www.standard.no">standard.no</a></li>
+  <li>Dugstad, Lunde, Videm (1994) Parametric study of CO₂ corrosion of carbon steel. CORROSION/94, paper 14.</li>
+ </ul>
+</article>
+
+
+
+<article class="card" id="m-dw">
+ <h3>de Waard family (1975, 1991/93, 1995) <span class="tag">Semi-empirical</span><a class="tag run" href="#bench">Run in the comparison ↑</a></h3>
+ <p>The classic. 1975 links rate to T and pCO₂; 1991/93 adds fugacity, a protective-scale factor and glycol; 1995 adds flow by combining a reaction resistance with a mass-transfer resistance, plus a pH term. The 93 line here has no pH correction, so it is the worst case for CO₂-saturated water and runs high when bicarbonate lifts the pH.</p>
+ <div class="eq">\log V_{75}=7.96-\tfrac{2320}{t+273}-5.55\cdot10^{-3}t+0.67\log p_{CO_2}</div>
+ <div class="eq">\log V_{93}=5.8-\tfrac{1710}{T}+0.67\log f_{CO_2},\quad \log F_{scale}=\tfrac{2400}{T}-0.6\log f_{CO_2}-6.7\ (\le 0)</div>
+ <div class="eq">\tfrac1{V_{95}}=\tfrac1{V_r}+\tfrac1{V_m},\ \log V_r=4.93-\tfrac{1119}{T}+0.58\log f_{CO_2}-0.34(pH_{act}-pH_{CO_2}),\ V_m=2.45\tfrac{U^{0.8}}{d^{0.2}}f_{CO_2}</div>
+ <div class="out" id="o-dw"></div>
+ <ul>
+  <li>de Waard, Milliams (1975) Carbonic acid corrosion of steel. Corrosion 31(5):177.</li>
+  <li>de Waard, Lotz, Milliams (1991) Predictive model for CO₂ corrosion engineering in wet natural gas pipelines. Corrosion 47(12):976.</li>
+  <li>de Waard, Lotz (1993) Prediction of CO₂ corrosion of carbon steel. CORROSION/93, paper 69.</li>
+  <li>de Waard, Lotz, Dugstad (1995) Influence of liquid flow velocity on CO₂ corrosion: a semi-empirical model. CORROSION/95, paper 128.</li>
+ </ul>
+</article>
+
+<article class="card" id="m-cass">
+ <h3>BP Cassandra <span class="tag">Proprietary</span><a class="tag run" href="#bench">de Waard 93/95 core in the comparison ↑</a></h3>
+ <p>BP's spreadsheet implementation of the published de Waard models: a flow-insensitive “93” model and a flow-sensitive “95” model, with BP pH prediction (BPpH) and a multiphase flow function. The de Waard 93 and 95 readouts above are the public core of what Cassandra computes; BP's own corrections, inhibitor availability model and pH routines are not public.</p>
+ <ul>
+  <li>McMahon, Paisley (BP) A guide to the use of corrosion prediction models for risk assessment in oil and gas production and transportation facilities (Cassandra 98).</li>
+  <li>Petersen, Chapman, Hedges (BP, 2003) Corrosion prediction with Cassandra, user guidelines.</li>
+ </ul>
+</article>
+
+<article class="card" id="m-shell">
+ <h3>Shell HYDROCOR <span class="tag">Proprietary</span></h3>
+ <p>Shell's in-house model built on de Waard–Milliams, with corrections for protective scales, oil wetting and flow, integrated with Shell multiphase flow tools. Not runnable outside Shell; the improved de Waard factors were described publicly in 2002.</p>
+ <ul>
+  <li>Pots et al. (2002) Improvements on de Waard–Milliams corrosion prediction and applications to corrosion management. CORROSION 2002, paper 02235.</li>
+  <li>Nyborg (2002) Overview of CO₂ corrosion models for wells and pipelines. CORROSION 2002, paper 02233.</li>
+ </ul>
+</article>
+
+<article class="card" id="m-multi">
+ <h3>MULTICORP (Ohio University ICMT) <span class="tag">JIP software</span><span class="tag">Mechanistic, transient</span></h3>
+ <p>Transient mechanistic model: species transport through the boundary layer and a growing porous FeCO₃/FeS layer, coupled to multiphase flow and water wetting, with a localized-corrosion module (V5). Your 2026 digital-twin paper trained Bayesian networks on more than a million MULTICORP 5.5.2 runs.</p>
+ <div class="eq">\frac{\partial (\varepsilon c_j)}{\partial t}=\frac{\partial}{\partial x}\Big(\varepsilon^{1.5}D_j^{eff}\frac{\partial c_j}{\partial x}\Big)+\varepsilon R_j</div>
+ <ul>
+  <li>Nordsveen, Nesic, Nyborg, Stangeland (2003) A mechanistic model for CO₂ corrosion of mild steel in the presence of protective iron carbonate films, Part 1. Corrosion 59(5):443. <a href="https://www.icmt.ohio.edu/documents/publications/8227.pdf">PDF</a></li>
+  <li>Nesic, Cai, Lee. A multiphase flow and internal corrosion prediction model for mild steel pipelines. <a href="https://www.icmt.ohio.edu/documents/publications/8134.pdf">PDF</a></li>
+  <li>Li (2011) A mechanistic model for CO₂ localized corrosion of carbon steel, PhD thesis, Ohio University (MULTICORP V5).</li>
+ </ul>
+</article>
+
+<article class="card" id="m-oli">
+ <h3>OLI Studio Corrosion Analyzer <span class="tag">Commercial</span><span class="tag">Thermodynamic + electrochemical</span></h3>
+ <p>Rigorous speciation (MSE / Helgeson–Kirkham–Flowers activity models) feeding an electrochemical rate model of the same structure as the one above, plus stability (Pourbaix) diagrams and scaling tendencies. Strong for unusual chemistries, high salinity and H₂S.</p>
+ <ul>
+  <li>Anderko, Young (1999) Simulation of CO₂/H₂S corrosion using thermodynamic and electrochemical models. CORROSION/99, paper 31.</li>
+  <li>Anderko, McKenzie, Young (2001) Computation of rates of general corrosion using electrochemical and thermodynamic models. Corrosion 57(3):202.</li>
+ </ul>
+</article>
+
+<article class="card" id="m-other">
+ <h3>Other models you will meet <span class="tag">Reference</span></h3>
+ <ul>
+  <li><b>ECE (Intetech)</b>: commercial, de Waard-based with H₂S, organic acid and inhibitor options.</li>
+  <li><b>Predict (Honeywell, ex-InterCorr)</b>: commercial, sour and sweet, with oil-wetting factors.</li>
+  <li><b>KSC (IFE)</b>: mechanistic model from the Kjeller JIPs; IFE also maintains NORSOK M-506.</li>
+  <li><b>Corplus / Lipucor (Total)</b>: operator models with scale and flow factors.</li>
+  <li><b>SPPS (Tulsa E/CRC)</b>: sand erosion in fittings; its public core runs in the erosion section.</li>
+  <li>Nyborg (2010) CO₂ corrosion models for oil and gas production systems. CORROSION 2010, paper 10371.</li>
+ </ul>
+</article>
+</div>
+</div></section>
+<style>
+.ero{background:var(--panel)}
+.ebench{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;margin-top:22px}
+@media(max-width:760px){.ebench{grid-template-columns:1fr}.ebench .plot{order:-1}}
+.ebench .plot{background:var(--bg);border-radius:10px;padding:16px}
+.ebench .ctl{border:1px solid var(--line)}
+</style>
+<section class="band ero" id="erosion"><div class="wrap">
+<h2>Models · sand erosion in a 90° bend</h2>
+<p class="lede">Penetration rate at the bend against mixture velocity, with the API RP 14E erosional velocity for comparison. Defaults describe a gas-dominated 4-inch line; the spread between models is real and is a good reason to run more than one.</p>
+<div class="ebench" id="ebench">
+ <div class="ctl" id="ectl">
+  <label for="ew">Sand rate <span id="ewv"></span></label><input id="ew" type="range" min="0.1" max="50" step="0.1" value="1">
+  <label for="edp">Particle size <span id="edpv"></span></label><input id="edp" type="range" min="25" max="500" step="5" value="250">
+  <label for="eD">Pipe ID <span id="eDv"></span></label><input id="eD" type="range" min="25" max="400" step="1" value="102">
+  <label for="erho">Mixture density <span id="erhov"></span></label><input id="erho" type="range" min="5" max="1000" step="5" value="60">
+  <label for="erd">Bend radius r/D <span id="erdv"></span></label><input id="erd" type="range" min="1" max="10" step="0.5" value="1.5">
+  <label for="evl">Impact / flow velocity (Tulsa) <span id="evlv"></span></label><input id="evl" type="range" min="0.1" max="1" step="0.05" value="1">
+  <label for="eC">API 14E C-factor <span id="eCv"></span></label><input id="eC" type="range" min="50" max="300" step="5" value="100">
+  <label for="elim">Allowable erosion <span id="elimv"></span></label><input id="elim" type="range" min="0.01" max="1" step="0.01" value="0.1">
+ </div>
+ <div class="plot">
+  <div class="fig" id="fig3"><svg id="s3" role="img" aria-label="Erosion rate against velocity"></svg></div>
+  <div class="reads" id="ereads"></div>
+ </div>
+</div>
+<div class="models">
+ <article class="card"><h3>Tulsa E/CRC <a class="tag run" href="#ebench">Run in the erosion bench ↑</a></h3>
+  <p>Shirazi and McLaury's simplified elbow model scales a material erosion ratio by penetration and geometry factors at a characteristic particle impact velocity V<sub>L</sub>. The full SPPS code solves V<sub>L</sub> from a stagnation-zone model; here you set V<sub>L</sub>/V (1 is right for fine sand in gas, lower for liquids and big particles).</p>
+  <div class="eq">h=F_M F_S F_P F_{r/D}\dfrac{W V_L^{1.73}}{(D/D_0)^2},\quad F_M=\dfrac{1.95\cdot10^{-5}}{BH^{0.59}},\ F_P=0.206\ \text{m/kg},\ D_0=25.4\ \text{mm}</div>
+  <div class="eq">ER=2.17\cdot10^{-7}BH^{-0.59}F_SV_p^{2.41}F(\theta),\ F(\theta)=5.3983\theta-10.1068\theta^2+10.9327\theta^3-6.3283\theta^4+1.4234\theta^5</div>
+  <div class="fig" style="min-height:200px"><svg id="s4" role="img" aria-label="E/CRC impact angle function"></svg></div>
+  <ul>
+   <li>Shirazi, Shadley, McLaury, Rybicki (1995) A procedure to predict solid particle erosion in elbows and tees. J. Pressure Vessel Technol. 117:45.</li>
+   <li>Zhang, Reuterfors, McLaury, Shirazi, Rybicki (2007) Comparison of computed and measured particle velocities and erosion in water and air flows. Wear 263:330.</li>
+   <li>Parsi et al. (2014) A comprehensive review of solid particle erosion modeling for oil and gas wells and pipelines applications. J. Nat. Gas Sci. Eng.</li>
+  </ul></article>
+ <article class="card"><h3>DNV-RP-O501 bend model <a class="tag run" href="#ebench">Run in the erosion bench ↑</a></h3>
+  <p>DNV's recommended practice for managing sand production and erosion. Erosion of steel goes as U<sup>2.6</sup>, scaled by an impact-angle function set by the bend radius.</p>
+  <div class="eq">E_L=\dfrac{K F(\alpha)U_p^{n}}{\rho_t A_t}\,G\,C_1\,GF\,\dot m_p\,C_{unit},\quad K=2\cdot10^{-9},\ n=2.6,\ C_1=2.5,\ C_{unit}=3.15\cdot10^{10}</div>
+  <div class="eq">\alpha=\arctan\tfrac{1}{\sqrt{2R}},\quad A_t=\tfrac{\pi D^2}{4\sin\alpha},\quad F(\alpha)=0.6\left[\sin\alpha+7.2(\sin\alpha-\sin^2\alpha)\right]^{0.6}\left[1-e^{-20\alpha}\right]</div>
+  <p style="font-size:14px;color:var(--mute)">G (particle-size factor, ≤ 1) and GF (geometry factor, 1–2) are set to 1 here; both are given in the RP.</p>
+  <ul><li>DNV-RP-O501 Managing sand production and erosion.</li></ul></article>
+ <article class="card"><h3>Salama (2000) <a class="tag run" href="#ebench">Run in the erosion bench ↑</a></h3>
+  <p>A one-line bend correlation with sand rate, particle size and diameter, proposed as a replacement for API 14E in sand-laden flow.</p>
+  <div class="eq">ER=\dfrac{1}{S_m}\dfrac{W V_m^2 d_p}{D^2\rho_m}\ (\text{mm/y}),\quad S_m=5.5\ \text{(bends)};\quad V_e=S\,D\sqrt{\rho_m/W},\ S=0.05</div>
+  <ul><li>Salama (2000) An alternative to API 14E erosional velocity limits for sand-laden fluids. J. Energy Resour. Technol. 122(2):71.</li></ul></article>
+ <article class="card"><h3>API RP 14E <a class="tag run" href="#ebench">Run in the erosion bench ↑</a></h3>
+  <p>The erosional velocity limit for clean service. It has no sand term, so treat it as a velocity screen, not an erosion model.</p>
+  <div class="eq">V_e=\dfrac{C}{\sqrt{\rho_m}}\ (\text{ft/s, lb/ft}^3)=\dfrac{1.22\,C}{\sqrt{\rho_m}}\ (\text{m/s, kg/m}^3)</div>
+  <ul><li>Madani Sani, Brown, Belarbi, Nesic (2019) Review of the API RP 14E erosional velocity equation. Wear 426–427:620. <a href="https://www.icmt.ohio.edu/documents/Journals2019/Review%20of%20the%20APIRP14%20Eerosional%20velocity%20equation%20Origin,applications,misuses,%20limitations%20and%20alternatives.pdf">PDF</a></li>
+  <li>Salama, Venkatesh (1983) Evaluation of API RP 14E erosional velocity limitations for offshore gas wells. OTC 4485.</li></ul></article>
+</div>
+</div></section>
+<style>
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer p{max-width:90ch;margin:6px auto}
+</style>
+<footer><div class="wrap"><p>Model results are bare-steel screening estimates rebuilt from published equations. They are not the official NORSOK, FREECORP, Cassandra or SPPS software and leave out inhibition, oil wetting, H₂S and top-of-line effects. Verify against the original sources before design use.</p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+/* Corrosion & erosion models — reimplemented from published equations. */
+const M = (() => {
+  const R = 8.314, F = 96485, L10 = Math.log10;
+  const tk = t => t + 273.15;
+
+  /* Water properties (Nesic / FREECORP 2.0) */
+  function water(tc) {
+    const rho = 1152.3 - 0.5116 * tk(tc);
+    const mu = 1.002e-3 * 10 ** ((1.3272 * (20 - tc) - 0.001053 * (20 - tc) ** 2) / (tc + 105));
+    return { rho, mu };
+  }
+
+  /* CO2 fugacity coefficient (de Waard 1991 / NORSOK M-506), P in bar */
+  const fugCoef = (tc, P) => 10 ** (Math.min(P, 250) * (0.0031 - 1.4 / tk(tc)));
+
+  /* Equilibrium constants, FREECORP 2.0 / Oddo-Tomson; I in mol/L, p in bar */
+  function K(tc, p, I) {
+    const Tf = tc * 9 / 5 + 32, T = tk(tc);
+    return {
+      sol: 14.5 / 1.00258 * 10 ** -(2.27 + 5.65e-3 * Tf - 8.06e-6 * Tf ** 2 + 0.075 * I),
+      hyd: 2.58e-3,
+      ca: 387.6 * 10 ** -(6.41 - 1.594e-3 * Tf + 8.52e-6 * Tf ** 2 - 3.07e-5 * p - 0.4772 * Math.sqrt(I) + 0.118 * I),
+      bi: 10 ** -(10.61 - 4.97e-3 * Tf + 1.331e-5 * Tf ** 2 - 2.624e-5 * p - 1.66 * Math.sqrt(I) + 0.34661 * I),
+      wa: 10 ** -(29.3868 - 0.0737549 * T + 7.47881e-5 * T ** 2)
+    };
+  }
+
+  /* pH of CO2-saturated brine with optional bicarbonate (mol/L) and Fe2+ (mol/L) */
+  function pH(tc, pCO2, p, I, hco3 = 0, fe = 0) {
+    const k = K(tc, p, I);
+    const h2co3 = k.hyd * k.sol * pCO2;
+    const bal = h => { const b = k.ca * h2co3 / h, c = k.bi * b / h; return h + hco3 + 2 * fe - b - 2 * c - k.wa / h; };
+    let lo = -14, hi = 0;
+    for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; bal(10 ** m) > 0 ? hi = m : lo = m; }
+    return -(lo + hi) / 2;
+  }
+
+  /* ---------- de Waard family ---------- */
+  const dw75 = (tc, pCO2) => 10 ** (7.96 - 2320 / (tc + 273) - 5.55e-3 * tc + 0.67 * L10(pCO2));
+  const dwBase = (tc, f) => 10 ** (5.8 - 1710 / tk(tc) + 0.67 * L10(f));
+  const dwScale = (tc, f) => Math.min(1, 10 ** (2400 / tk(tc) - 0.6 * L10(f) - 6.7));
+  const dwGlycol = w => w >= 100 ? 1 : 10 ** (1.6 * (L10(Math.max(w, 1)) - 2));
+  function dw93(tc, f, opt = {}) {
+    const base = dwBase(tc, f), fs = opt.scale === false ? 1 : dwScale(tc, f), fg = dwGlycol(opt.water ?? 100);
+    return { cr: base * fs * fg, base, fs, fg };
+  }
+  function dw95(tc, f, pHact, pHco2, U, d, opt = {}) {
+    const vr = 10 ** (4.93 - 1119 / tk(tc) + 0.58 * L10(f) - 0.34 * (pHact - pHco2));
+    const vm = 2.45 * U ** 0.8 / d ** 0.2 * f;
+    const fs = opt.scale === false ? 1 : dwScale(tc, f);
+    const v = 1 / (1 / vr + 1 / vm);
+    return { cr: v * fs, vr, vm, fs };
+  }
+
+  /* ---------- NORSOK M-506 ---------- */
+  const KT = { 5: .42, 15: 1.59, 20: 4.762, 40: 8.927, 60: 10.695, 80: 9.949, 90: 6.25, 120: 7.77, 150: 5.203 };
+  const TS = [5, 15, 20, 40, 60, 80, 90, 120, 150];
+  function fpH(t, x) {
+    switch (t) {
+      case 5: return x < 4.6 ? 2.0676 - .2309 * x : 4.342 - 1.051 * x + .0708 * x * x;
+      case 15: return x < 4.6 ? 2.0676 - .2309 * x : 4.986 - 1.191 * x + .0708 * x * x;
+      case 20: case 40: return x < 4.6 ? 2.0676 - .2309 * x : 5.1885 - 1.2353 * x + .0708 * x * x;
+      case 60: return x < 4.6 ? 1.836 - .1818 * x : 15.444 - 6.1291 * x + .8204 * x * x - .0371 * x ** 3;
+      case 80: return x < 4.6 ? 2.6727 - .3636 * x : 331.68 * Math.exp(-1.2618 * x);
+      case 90: return x < 4.57 ? 3.1355 - .4673 * x : x < 5.62 ? 21254 * Math.exp(-2.1811 * x) : .4014 - .0538 * x;
+      case 120: return x < 4.3 ? 1.5375 - .125 * x : x < 5 ? 5.9757 - 1.157 * x : .546125 - .071225 * x;
+      case 150: return x < 3.8 ? 1 : x < 5 ? 17.634 - 7.0945 * x + .715 * x * x : .037;
+    }
+  }
+  function nAt(t, f, S, x) {
+    const k = KT[t], e = .146 + .0324 * L10(f), s = (S / 19) ** e;
+    if (t === 5) return k * f ** .36 * fpH(t, x);
+    if (t === 15) return k * f ** .36 * s * fpH(t, x);
+    return k * f ** .62 * s * fpH(t, x);
+  }
+  function norsok(tc, f, S, x) {
+    const t = Math.min(150, Math.max(5, tc));
+    let i = TS.findIndex(v => v >= t); if (i <= 0) i = 1;
+    const t0 = TS[i - 1], t1 = TS[i], c0 = nAt(t0, f, S, x), c1 = nAt(t1, f, S, x);
+    return { cr: c0 + (c1 - c0) * (t - t0) / (t1 - t0), t0, t1, c0, c1 };
+  }
+  /* NORSOK single-phase wall shear: S = 0.5 rho f u^2, f = 0.001375[1+(20000k/D+1e6/Re)^0.33] */
+  function shear(tc, U, D, k = 5e-5) {
+    const w = water(tc), Re = w.rho * U * D / w.mu;
+    const fr = 0.001375 * (1 + (20000 * k / D + 1e6 / Re) ** 0.33);
+    return 0.5 * w.rho * fr * U * U;
+  }
+
+  /* ---------- Electrochemical (Nesic 1996 / FREECORP 2.0 parameters) ---------- */
+  function echem(o) {
+    const { tc, pCO2, pHv, U, d, I = 0.5, direct = true, scale = false } = o;
+    const T = tk(tc), Tr = 293.15, w = water(tc), k = K(tc, pCO2, I);
+    const arr = dH => Math.exp(-dH / R * (1 / T - 1 / Tr));
+    const visc = w.mu, Dh = 9.31e-9 * (T / Tr) * (1.002e-3 / visc), Dc = 1.3e-9 * (T / 298.15) * (0.89e-3 / visc);
+    const Re = w.rho * U * d / visc, Sc = visc / (w.rho * Dh);
+    const km = 0.0165 * Re ** .86 * Sc ** .33 * Dh / d;
+    const cH = 10 ** -pHv, cCO2 = k.sol * pCO2, cH2 = k.hyd * cCO2;
+    const kf = 10 ** (329.85 - 110.541 * L10(T) - 17265.4 / T);
+    const bc = 2.303 * R * T / (0.5 * F), ba = 2.303 * R * T / (1.5 * F);
+    const Erh = -2.303 * R * T / F * pHv;
+    const iLh = F * km * cH * 1000;
+    const iLr = F * cCO2 * 1000 * Math.sqrt(Dc * k.hyd * kf);
+    const i0h = 0.03 * (cH / 1e-4) ** .5 * arr(30000);
+    const i0c = 0.014 * (cH2 / 1e-4) * (cH / 1e-4) ** -.5 * arr(50000);
+    const i0w = 2e-5 * arr(30000);
+    const i0f = 1 * arr(37500), Erf = -0.488;
+    const parts = E => {
+      const g = 10 ** ((Erh - E) / bc);
+      let h, c;
+      if (direct) { h = 1 / (1 / (i0h * g) + 1 / iLh); c = 1 / (1 / (i0c * g) + 1 / iLr); }
+      else { h = 1 / (1 / (i0h * g) + 1 / (iLh + iLr)); c = 0; }
+      return { h, c, w: i0w * g, fe: i0f * 10 ** ((E - Erf) / ba) };
+    };
+    let lo = -1.2, hi = Erh;
+    for (let i = 0; i < 90; i++) { const m = (lo + hi) / 2, p = parts(m); (p.fe > p.h + p.c + p.w) ? hi = m : lo = m; }
+    const E = (lo + hi) / 2, p = parts(E);
+    const fs = scale ? dwScale(tc, pCO2) : 1;
+    const conv = 1.155; /* mm/y per A/m2 for Fe */
+    return { cr: p.fe * conv * fs, Ecorr: E, icorr: p.fe, iLh, iLr, km, parts: p, fs, curve: () => sweep(parts, Erh) };
+  }
+  function sweep(parts, Erh) {
+    const pts = [];
+    for (let E = -0.95; E <= -0.2; E += 0.005) { const p = parts(E); pts.push({ E, ...p, cat: p.h + p.c + p.w }); }
+    return pts;
+  }
+
+  /* ---------- Erosion ---------- */
+  const api14e = (C, rho) => 1.2199 * C / Math.sqrt(rho);                               /* m/s */
+  const salama = (W, V, dp, D, rho, Sm = 5.5) => W * V * V * dp / (Sm * D * D * rho);    /* mm/y; W kg/d, dp um, D mm */
+  const salamaVe = (W, ER, dp, D, rho, Sm = 5.5) => Math.sqrt(ER * Sm * D * D * rho / (W * dp));
+  function dnvBend(o) { /* DNV-RP-O501 bend model */
+    const { W, U, D, rD = 1.5, G = 1, GF = 1, K = 2e-9, n = 2.6, rhot = 7800 } = o;
+    const a = Math.atan(1 / Math.sqrt(2 * rD)), s = Math.sin(a);
+    const Fa = 0.6 * (s + 7.2 * (s - s * s)) ** 0.6 * (1 - Math.exp(-20 * a));
+    const At = Math.PI / 4 * D * D / s, mp = W / 86400;
+    return { er: K * Fa * U ** n / (rhot * At) * G * 2.5 * GF * mp * 3.15e10, alpha: a, Fa, At };
+  }
+  function tulsa(o) { /* Shirazi-McLaury simplified elbow model, carbon steel */
+    const { W, VL, D, BH = 210, Fs = 1, Fp = 0.206, Frd = 1 } = o;
+    const Fm = 1.95e-5 / BH ** 0.59, h = Fm * Fs * Fp * Frd * (W / 86400) * VL ** 1.73 / (D / 25.4) ** 2;
+    return { er: h * 3.156e10, Fm, ER: Fm * VL ** 1.73 };
+  }
+  const ecrcF = th => 5.3983 * th - 10.1068 * th ** 2 + 10.9327 * th ** 3 - 6.3283 * th ** 4 + 1.4234 * th ** 5;
+  const ecrc = (Vp, thDeg, BH = 120, Fs = 1) => 2.17e-7 * BH ** -0.59 * Fs * Vp ** 2.41 * ecrcF(thDeg * Math.PI / 180);
+
+  return { water, fugCoef, K, pH, dw75, dw93, dw95, dwScale, norsok, fpH, shear, echem, api14e, salama, salamaVe, dnvBend, tulsa, ecrc, ecrcF };
+})();
+
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (v, n = 2) => !isFinite(v) ? '–' : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(n);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* equations */
+document.querySelectorAll('.eq').forEach(el => { try { katex.render(el.textContent, el, { displayMode: true, throwOnError: false }); } catch (e) {} });
+
+/* ---------- shared chart ---------- */
+function chart(svg, o) {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const small = W < 520, m = { l: 48, r: small ? 16 : 110, t: 14, b: 40 };
+  const xs = o.x, ymax = o.ymax, ymin = o.ymin ?? 0, lg = o.log;
+  const X = v => m.l + (v - xs[0]) / (xs[1] - xs[0]) * (W - m.l - m.r);
+  const Y = v => lg ? H - m.b - (Math.log10(v) - Math.log10(ymin)) / (Math.log10(ymax) - Math.log10(ymin)) * (H - m.t - m.b)
+                    : H - m.b - (v - ymin) / (ymax - ymin) * (H - m.t - m.b);
+  let g = '';
+  const ticks = lg ? [-3,-2,-1,0,1,2,3].map(e => 10 ** e).filter(v => v >= ymin && v <= ymax) : nice(ymin, ymax, 5);
+  for (const v of ticks) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--line')}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${lg ? (v < 1 ? v : v.toFixed(0)) : +v.toFixed(2)}</text>`;
+  const xt = nice(xs[0], xs[1], small ? 4 : 7);
+  for (const v of xt) g += `<text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${+v.toFixed(2)}</text>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="${css('--ink')}"/>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">${o.xl}</text><text x="${m.l}" y="${m.t - 2 < 10 ? 12 : m.t - 2}" text-anchor="start" dx="4">${o.yl}</text>`;
+  if (o.vline) for (const vl of [].concat(o.vline)) { const x = X(vl.x); if (x >= m.l && x <= W - m.r) g += `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${vl.c}" stroke-width="2" stroke-dasharray="${vl.dash || ''}"/><text x="${x + 6}" y="${m.t + 28}" class="lab" style="fill:${vl.c}">${vl.t}</text>`; }
+  if (o.hline) { const y = Y(o.hline.y); if (y > m.t && y < H - m.b) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${o.hline.c}" stroke-dasharray="5 4"/><text x="${m.l + 6}" y="${y - 6}" style="fill:${o.hline.c}">${o.hline.t}</text>`; }
+  const ends = [];
+  for (const s of o.series) {
+    const pts = s.pts.filter(p => isFinite(p[1]) && p[1] > (lg ? 0 : -Infinity)).map(p => [X(p[0]), Math.max(m.t, Math.min(H - m.b, Y(lg ? Math.max(p[1], ymin) : p[1])))]);
+    if (!pts.length) continue;
+    g += `<polyline fill="none" stroke="${s.c}" stroke-width="${s.w || 2.5}" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    ends.push({ y: pts[pts.length - 1][1], x: pts[pts.length - 1][0], s });
+  }
+  if (o.dots) for (const d of o.dots) { if (!isFinite(d.y) || (lg && d.y <= 0)) continue; g += `<circle cx="${X(d.x)}" cy="${Math.max(m.t, Math.min(H - m.b, Y(d.y)))}" r="5" fill="${d.c}" stroke="${css('--bg')}" stroke-width="2"/>`; }
+  if (!small) { ends.forEach(e => e.y = Math.min(e.y, H - m.b - 26)); ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16; for (let i = ends.length - 1; i > 0; i--) if (ends[i].y > H - m.b - 6) { ends[i].y = H - m.b - 6; ends[i - 1].y = Math.min(ends[i - 1].y, ends[i].y - 16); }
+    for (const e of ends) g += `<text x="${e.x + 8}" y="${e.y + 4}" class="lab" style="fill:${e.s.c}">${e.s.n}</text>`; }
+  svg.innerHTML = g;
+}
+function nice(a, b, n) { const st = 10 ** Math.floor(Math.log10((b - a) / n)), r = (b - a) / n / st, s = st * (r > 5 ? 10 : r > 2 ? 5 : r > 1 ? 2 : 1), out = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) out.push(v); return out; }
+
+/* ---------- CO2 workbench ---------- */
+const ids = ['t','p','x','u','d','nacl','hco3','ph'];
+let direct = true;
+try { const sv = JSON.parse(localStorage.getItem('corrlib') || '{}'); ids.forEach(k => { if (sv[k] != null) $(k).value = sv[k]; }); if (sv.phman) $('phman').checked = true; if (sv.scale === false) $('scale').checked = false; } catch (e) {}
+function state() {
+  const v = Object.fromEntries(ids.map(k => [k, +$(k).value]));
+  v.pCO2 = Math.max(1e-4, v.p * v.x / 100); v.I = v.nacl * 10 / 58.44; v.D = v.d / 1000; v.hc = v.hco3 / 61016;
+  v.man = $('phman').checked; v.sc = $('scale').checked; return v;
+}
+function at(v, tc) {
+  const f = v.pCO2 * M.fugCoef(tc, v.p);
+  const pHc = M.pH(tc, v.pCO2, v.p, v.I, 0), pHa = v.man ? v.ph : M.pH(tc, v.pCO2, v.p, v.I, v.hc);
+  const S = M.shear(tc, v.u, v.D);
+  const ph = Math.min(6.5, Math.max(3.5, pHa));
+  return {
+    f, pHc, pHa, S,
+    nor: M.norsok(tc, f, S, ph).cr,
+    d93: M.dw93(tc, f, { scale: v.sc }).cr,
+    d95: M.dw95(tc, f, pHa, pHc, v.u, v.D, { scale: v.sc }).cr,
+    ec: M.echem({ tc, pCO2: f, pHv: pHa, U: v.u, d: v.D, I: v.I, direct, scale: v.sc })
+  };
+}
+const SER = [['nor','NORSOK M-506','--ox2','NORSOK'],['d93','de Waard 93 (no pH term)','--steel','de Waard 93'],['d95','de Waard 95','--ink','de Waard 95'],['ec','FREECORP','--pat','FREECORP']];
+function run() {
+  const v = state();
+  $('tv').textContent = v.t + ' °C'; $('pv').textContent = v.p + ' bar'; $('xv').textContent = v.x.toFixed(2) + ' mol%';
+  $('uv').textContent = v.u.toFixed(1) + ' m/s'; $('dv').textContent = v.d + ' mm'; $('naclv').textContent = v.nacl + ' wt%';
+  $('hco3v').textContent = v.hco3 + ' mg/L'; $('ph').disabled = !v.man;
+  const r = at(v, v.t);
+  $('phv').textContent = (v.man ? v.ph : r.pHa).toFixed(2) + (v.man ? '' : ' calc.');
+  if (!v.man) $('ph').value = Math.min(6.5, Math.max(3.5, r.pHa)).toFixed(2);
+  $('derived').textContent = `pCO₂ ${fmt(v.pCO2, 3)} bar · fCO₂ ${fmt(r.f, 3)} bar · wall shear ${fmt(r.S, 1)} Pa · pH of CO₂ water ${r.pHc.toFixed(2)}`;
+  const val = { nor: r.nor, d93: r.d93, d95: r.d95, ec: r.ec.cr };
+  $('reads').innerHTML = SER.map(([k, n, c]) => `<div><small><i style="background:${css(c)}"></i>${n}</small><strong>${fmt(val[k])}</strong> <small style="display:inline">mm/y</small></div>`).join('');
+  const T = []; for (let t = 5; t <= 150; t += 2.5) T.push(t);
+  const rows = T.map(t => ({ t, ...at(v, t) }));
+  const series = SER.map(([k, , c, n]) => ({ n, c: css(c), pts: rows.map(o => [o.t, k === 'ec' ? o.ec.cr : o[k]]) }));
+  const ymax = Math.max(1, ...series.flatMap(s => s.pts.map(p => p[1])).filter(isFinite)) * 1.08;
+  chart($('s1'), { x: [5, 150], ymax, series, xl: 'Temperature, °C', yl: 'Corrosion rate, mm/y', vline: { x: v.t, c: css('--ox2'), t: v.t + ' °C', dash: '4 4' }, dots: SER.map(([k, , c]) => ({ x: v.t, y: val[k], c: css(c) })) });
+  cards(v, r);
+  try { localStorage.setItem('corrlib', JSON.stringify({ ...Object.fromEntries(ids.map(k => [k, $(k).value])), phman: v.man, scale: v.sc })); } catch (e) {}
+}
+function cards(v, r) {
+  const d = M.dw93(v.t, r.f, { scale: v.sc }), d5 = M.dw95(v.t, r.f, r.pHa, r.pHc, v.u, v.D, { scale: v.sc });
+  $('o-dw').innerHTML = `At the comparison inputs: 1975 <b>${fmt(M.dw75(v.t, v.pCO2))}</b> · 1993 <b>${fmt(d.cr)}</b> (F<sub>scale</sub> ${d.fs.toFixed(2)}) · 1995 <b>${fmt(d5.cr)}</b> mm/y (V<sub>r</sub> ${fmt(d5.vr)}, V<sub>m</sub> ${fmt(d5.vm)})`;
+}
+ids.concat(['phman','scale']).forEach(k => $(k).addEventListener('input', run));
+
+/* ---------- electrochemical calculator ---------- */
+const FIN = { t: [5, 150, 60], p: [1, 300, 10], x: [0.01, 100, 10], u: [0.05, 20, 1], d: [10, 1500, 100], nacl: [0, 25, 3], hco3: [0, 20000, 0], fe: [0, 1000, 0], ph: [2.5, 7.5, ''] };
+const FUNIT = { t: '°C', p: 'bar', x: 'mol%', u: 'm/s', d: 'mm', nacl: 'wt%', hco3: 'mg/L', fe: 'mg/L', ph: '' };
+const FNAME = { t: 'Temperature', p: 'Total pressure', x: 'CO₂', u: 'Velocity', d: 'Pipe ID', nacl: 'NaCl', hco3: 'Bicarbonate', fe: 'Fe²⁺', ph: 'pH' };
+let flog = [];
+try { const sv = JSON.parse(localStorage.getItem('corrlib-fc') || '{}'); for (const k in FIN) if (sv[k] != null) $('f_' + k).value = sv[k]; if (sv.sc) $('f_sc').checked = true; if (Array.isArray(sv.log)) flog = sv.log.slice(-50); } catch (e) {}
+function fsave() { try { localStorage.setItem('corrlib-fc', JSON.stringify({ ...Object.fromEntries(Object.keys(FIN).map(k => [k, $('f_' + k).value])), sc: $('f_sc').checked, log: flog })); } catch (e) {} }
+function fread() {
+  const v = {}, bad = [];
+  for (const k in FIN) {
+    const el = $('f_' + k), raw = el.value.trim(), [lo, hi] = FIN[k];
+    el.parentElement.classList.remove('bad');
+    if (k === 'ph' && raw === '') { v.ph = null; continue; }
+    const n = Number(raw);
+    if (raw === '' || !isFinite(n) || n < lo || n > hi) { bad.push(`${FNAME[k]} must be ${lo}–${hi}${FUNIT[k] ? ' ' + FUNIT[k] : ''}`); el.parentElement.classList.add('bad'); }
+    v[k] = n;
+  }
+  return { v, bad };
+}
+function frun(log) {
+  const { v, bad } = fread();
+  $('ferr').textContent = bad.length ? bad.join(' · ') : '';
+  if (bad.length) return;
+  const pCO2 = v.p * v.x / 100, f = pCO2 * M.fugCoef(v.t, v.p), I = v.nacl * 10 / 58.44;
+  const calc = M.pH(v.t, f, v.p, I, v.hco3 / 61016, v.fe / 55845), pHv = v.ph ?? calc;
+  const sc = $('f_sc').checked;
+  const e = M.echem({ tc: v.t, pCO2: f, pHv, U: v.u, d: v.d / 1000, I, direct, scale: sc });
+  const p = e.parts, tot = p.h + p.c + p.w, pc = x => (100 * x / tot).toFixed(0) + '%';
+  $('f_out').innerHTML = `Corrosion rate<b>${fmt(e.cr)} mm/y</b>${direct ? 'Direct H₂CO₃ reduction' : 'Buffering only'}${sc ? ' · with scale factor ' + e.fs.toFixed(2) : ''}`;
+  const rows = [
+    ['pH used', pHv.toFixed(2) + (v.ph == null ? ' (calculated)' : ' (entered)')],
+    ['pH of CO₂-saturated water, calculated', calc.toFixed(2)],
+    ['pCO₂ / fCO₂', `${fmt(pCO2, 3)} / ${fmt(f, 3)} bar`],
+    ['Corrosion potential', `${(e.Ecorr * 1000).toFixed(0)} mV vs SHE`],
+    ['Corrosion current', `${fmt(e.icorr)} A/m²`],
+    ['Limiting current, H⁺ (mass transfer)', `${fmt(e.iLh)} A/m²`],
+    ['Limiting current, H₂CO₃ (hydration)', `${fmt(e.iLr)} A/m²`],
+    ['Cathodic share: H⁺ / H₂CO₃ / H₂O', `${pc(p.h)} / ${pc(p.c)} / ${pc(p.w)}`]
+  ];
+  $('f_tab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  drawPol(e);
+  if (log) { flog.push([v.t, v.p, v.x, +pCO2.toFixed(4), v.u, v.d, v.nacl, v.hco3, +pHv.toFixed(2) + (v.ph == null ? '*' : ''), direct ? 'direct' : 'buffering', +e.cr.toFixed(3)]); flog = flog.slice(-50); }
+  $('f_log').innerHTML = flog.map((r, i) => `<tr><td>${i + 1}</td>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).reverse().join('') || '<tr><td colspan="12">No runs yet. Press Run.</td></tr>';
+  fsave();
+}
+function drawPol(e) {
+  const W = $('s2').clientWidth, H = $('s2').clientHeight, pts = e.curve();
+  if (!W || !H) return;
+  const xmin = 0.01, Ex = [-0.95, -0.2], m = { l: 52, r: 16, t: 14, b: 40 };
+  const X = i => m.l + (Math.log10(Math.max(i, xmin)) + 2) / 5 * (W - m.l - m.r), Y = E => m.t + (Ex[1] - E) / (Ex[1] - Ex[0]) * (H - m.t - m.b);
+  const line = (k, c, w = 2.5, dash = '') => `<polyline fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" points="${pts.filter(p => p[k] >= xmin && p[k] <= 1000).map(p => X(p[k]) + ',' + Y(p.E)).join(' ')}"/>`;
+  let g = '';
+  for (const i of [0.01, 0.1, 1, 10, 100, 1000]) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${m.t}" y2="${H - m.b}" stroke="${css('--line')}"/><text x="${X(i)}" y="${H - m.b + 18}" text-anchor="middle">${i}</text>`;
+  for (const E of [-0.9, -0.7, -0.5, -0.3]) g += `<text x="${m.l - 8}" y="${Y(E) + 4}" text-anchor="end">${E}</text>`;
+  g += line('fe', css('--ox2')) + line('h', css('--steel'), 1.5, '5 4') + (direct ? line('c', css('--steel'), 1.5, '2 3') : '') + line('w', css('--mute'), 1.5, '1 3') + line('cat', css('--pat'), 3);
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(e.Ecorr)}" y2="${Y(e.Ecorr)}" stroke="${css('--sig')}" stroke-width="1.5"/><circle cx="${X(e.icorr)}" cy="${Y(e.Ecorr)}" r="6" fill="${css('--sig')}" stroke="${css('--bg')}" stroke-width="2"/>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">Current density, A/m²</text><text x="${m.l + 4}" y="${m.t + 10}">E vs SHE, V</text>`;
+  g += `<text x="${W - m.r - 4}" y="${m.t + 30}" text-anchor="end" class="lab" style="fill:${css('--pat')}">Total cathodic</text><text x="${W - m.r - 4}" y="${m.t + 48}" text-anchor="end" class="lab" style="fill:${css('--ox2')}">Fe oxidation</text><text x="${W - m.r - 4}" y="${m.t + 66}" text-anchor="end" style="fill:${css('--steel')}">H⁺${direct ? ', H₂CO₃' : ''} (dashed)</text>`;
+  $('s2').innerHTML = g;
+}
+$('fc').addEventListener('submit', ev => { ev.preventDefault(); frun(true); });
+$('f_reset').onclick = () => { for (const k in FIN) $('f_' + k).value = FIN[k][2]; $('f_sc').checked = false; frun(false); };
+$('f_clear').onclick = () => { flog = []; frun(false); };
+$('f_copy').onclick = () => { const h = 'T_C,P_bar,CO2_molpct,pCO2_bar,v_m_s,ID_mm,NaCl_wt,HCO3_mg_L,pH,mechanism,CR_mm_y\n'; navigator.clipboard?.writeText(h + flog.map(r => r.join(',')).join('\n')).then(() => { $('f_copy').textContent = 'Copied'; setTimeout(() => $('f_copy').textContent = 'Copy as CSV', 1500); }).catch(() => { $('f_copy').textContent = 'Copy blocked'; }); };
+$('f_sc').addEventListener('change', () => frun(false));
+const setDir = d => { direct = d; $('dirOn').setAttribute('aria-pressed', String(d)); $('dirOff').setAttribute('aria-pressed', String(!d)); run(); frun(false); };
+$('dirOn').onclick = () => setDir(true);
+$('dirOff').onclick = () => setDir(false);
+
+
+/* ---------- NORSOK calculator ---------- */
+const NIN = { t: [5, 150, 60], p: [1, 1000, 40], x: [0.001, 100, 1], ph: [3.5, 6.5, ''], s: [1, 150, ''], u: [0.05, 30, 2], d: [10, 1500, 254], k: [0, 2000, 50], nacl: [0, 25, 3], hco3: [0, 20000, 0] };
+const NNAME = { t: 'Temperature', p: 'Total pressure', x: 'CO₂', ph: 'pH', s: 'Wall shear', u: 'Velocity', d: 'Pipe ID', k: 'Roughness', nacl: 'NaCl', hco3: 'Bicarbonate' };
+let nlog = [];
+try { const sv = JSON.parse(localStorage.getItem('corrlib-nc') || '{}'); for (const k in NIN) if (sv[k] != null) $('n_' + k).value = sv[k]; if (Array.isArray(sv.log)) nlog = sv.log.slice(-50); } catch (e) {}
+function nsave() { try { localStorage.setItem('corrlib-nc', JSON.stringify({ ...Object.fromEntries(Object.keys(NIN).map(k => [k, $('n_' + k).value])), log: nlog })); } catch (e) {} }
+function ncase(v, tc) {
+  const pCO2 = v.p * v.x / 100, a = M.fugCoef(tc, v.p), f = pCO2 * a, I = v.nacl * 10 / 58.44;
+  const calc = M.pH(tc, f, v.p, I, v.hco3 / 61016), ph = v.ph ?? Math.min(6.5, Math.max(3.5, calc));
+  const S = v.s ?? M.shear(tc, v.u, v.d / 1000, v.k * 1e-6);
+  return { pCO2, a, f, calc, ph, S, r: M.norsok(tc, f, S, ph) };
+}
+function nrun(log) {
+  const v = {}, bad = [];
+  for (const k in NIN) {
+    const el = $('n_' + k), raw = el.value.trim(), [lo, hi] = NIN[k];
+    el.parentElement.classList.remove('bad');
+    if ((k === 'ph' || k === 's') && raw === '') { v[k] = null; continue; }
+    const n = Number(raw);
+    if (raw === '' || !isFinite(n) || n < lo || n > hi) { bad.push(`${NNAME[k]} must be ${lo}–${hi}`); el.parentElement.classList.add('bad'); }
+    v[k] = n;
+  }
+  $('nerr').textContent = bad.join(' · ');
+  if (bad.length) return;
+  const c = ncase(v, v.t), warn = [];
+  if (c.f > 10) warn.push('fCO₂ above 10 bar is outside the model range');
+  if (v.ph == null && (c.calc < 3.5 || c.calc > 6.5)) warn.push(`calculated pH ${c.calc.toFixed(2)} clipped to 3.5–6.5`);
+  if (c.S > 150 || c.S < 1) warn.push('wall shear outside 1–150 Pa');
+  $('n_out').innerHTML = `Corrosion rate<b>${fmt(c.r.cr)} mm/y</b>${warn.length ? '<span style="color:#d1242f">' + warn.join(' · ') + '</span>' : 'Within the model range'}`;
+  const rows = [
+    ['pCO₂', fmt(c.pCO2, 3) + ' bar'], ['Fugacity coefficient a', c.a.toFixed(4)], ['fCO₂', fmt(c.f, 3) + ' bar'],
+    ['pH used', c.ph.toFixed(2) + (v.ph == null ? ' (calculated)' : ' (entered)')],
+    ['Wall shear stress', fmt(c.S, 1) + ' Pa' + (v.s == null ? ' (calculated)' : ' (entered)')],
+    ['Interpolation', `${c.r.t0} °C: ${fmt(c.r.c0)} → ${c.r.t1} °C: ${fmt(c.r.c1)} mm/y`]
+  ];
+  $('n_tab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const T = []; for (let t = 5; t <= 150; t += 2.5) T.push(t);
+  const pts = T.map(t => [t, ncase(v, t).r.cr]);
+  chart($('s5'), { x: [5, 150], ymax: Math.max(1, ...pts.map(p => p[1])) * 1.1, series: [{ n: 'NORSOK', c: css('--ox2'), pts }], xl: 'Temperature, °C', yl: 'Corrosion rate, mm/y', vline: { x: v.t, c: css('--ox2'), t: v.t + ' °C', dash: '4 4' }, dots: [{ x: v.t, y: c.r.cr, c: css('--ox2') }] });
+  if (log) { nlog.push([v.t, v.p, v.x, +c.f.toFixed(4), +c.ph.toFixed(2) + (v.ph == null ? '*' : ''), +c.S.toFixed(1), +c.r.cr.toFixed(3)]); nlog = nlog.slice(-50); }
+  $('n_log').innerHTML = nlog.map((r, i) => `<tr><td>${i + 1}</td>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).reverse().join('') || '<tr><td colspan="8">No runs yet. Press Run.</td></tr>';
+  nsave();
+}
+$('nc').addEventListener('submit', ev => { ev.preventDefault(); nrun(true); });
+$('n_reset').onclick = () => { for (const k in NIN) $('n_' + k).value = NIN[k][2]; nrun(false); };
+$('n_clear').onclick = () => { nlog = []; nrun(false); };
+$('n_copy').onclick = () => { const h = 'T_C,P_bar,CO2_molpct,fCO2_bar,pH,shear_Pa,CR_mm_y\n'; navigator.clipboard?.writeText(h + nlog.map(r => r.join(',')).join('\n')).then(() => { $('n_copy').textContent = 'Copied'; setTimeout(() => $('n_copy').textContent = 'Copy as CSV', 1500); }).catch(() => { $('n_copy').textContent = 'Copy blocked'; }); };
+/* ---------- erosion workbench ---------- */
+const eids = ['ew','edp','eD','erho','erd','evl','eC','elim'];
+function erun() {
+  const v = Object.fromEntries(eids.map(k => [k, +$(k).value]));
+  $('ewv').textContent = v.ew + ' kg/d'; $('edpv').textContent = v.edp + ' µm'; $('eDv').textContent = v.eD + ' mm'; $('erhov').textContent = v.erho + ' kg/m³';
+  $('erdv').textContent = v.erd; $('evlv').textContent = v.evl.toFixed(2); $('eCv').textContent = v.eC; $('elimv').textContent = v.elim + ' mm/y';
+  const Ve = M.api14e(v.eC, v.erho), vmax = Math.max(10, Math.min(60, Ve * 1.6));
+  const sal = u => M.salama(v.ew, u, v.edp, v.eD, v.erho), dnv = u => M.dnvBend({ W: v.ew, U: u, D: v.eD / 1000, rD: v.erd }).er, tul = u => M.tulsa({ W: v.ew, VL: u * v.evl, D: v.eD }).er;
+  const U = []; for (let u = 0.5; u <= vmax; u += vmax / 120) U.push(u);
+  const cs = [['Tulsa', tul, '--pat'], ['DNV-RP-O501', dnv, '--steel'], ['Salama', sal, '--ox2']];
+  const series = cs.map(([n, f, c]) => ({ n, c: css(c), pts: U.map(u => [u, f(u)]) }));
+  const thr = f => { let lo = 0.01, hi = 500; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; f(m) > v.elim ? hi = m : lo = m; } return lo; };
+  chart($('s3'), { x: [0, vmax], log: true, ymin: 1e-3, ymax: 100, series, xl: 'Mixture velocity, m/s', yl: 'Erosion at bend, mm/y',
+    vline: { x: Ve, c: css('--ink'), t: 'API 14E', dash: '6 4' }, hline: { y: v.elim, c: css('--ox2'), t: 'allowable ' + v.elim + ' mm/y' } });
+  $('ereads').innerHTML = [['API 14E Vₑ', Ve, '--ink'], ...cs.map(([n, f, c]) => [n + ' limit', thr(f), c])].map(([n, x, c]) => `<div><small><i style="background:${css(c)}"></i>${n}</small><strong>${fmt(x, 1)}</strong> <small style="display:inline">m/s</small></div>`).join('');
+  const s4 = $('s4'), A = []; for (let a = 0; a <= 90; a += 1) A.push([a, M.ecrcF(a * Math.PI / 180)]);
+  chart(s4, { x: [0, 90], ymax: 1.4, series: [{ n: 'F(θ)', c: css('--pat'), pts: A }], xl: 'Impact angle, °', yl: 'E/CRC angle function' });
+}
+eids.forEach(k => $(k).addEventListener('input', erun));
+
+/* ---------- standards ---------- */
+const STD = [
+ ['AMPP','SP0169','Control of External Corrosion on Underground or Submerged Metallic Piping Systems','External & CP'],
+ ['AMPP','SP0502','Pipeline External Corrosion Direct Assessment Methodology (ECDA)','External & CP'],
+ ['AMPP','SP0210','Pipeline External Corrosion Confirmatory Direct Assessment','External & CP'],
+ ['AMPP','SP0207','Close-Interval Potential Surveys and DC Surface Potential Gradient Surveys on Buried or Submerged Metallic Pipelines','External & CP'],
+ ['AMPP','TM0497','Measurement Techniques Related to Criteria for Cathodic Protection on Underground or Submerged Metallic Piping Systems','External & CP'],
+ ['AMPP','SP0177','Mitigation of Alternating Current and Lightning Effects on Metallic Structures and Corrosion Control Systems','External & CP'],
+ ['AMPP','SP21424','Alternating Current Corrosion on Cathodically Protected Pipelines: Risk Assessment, Mitigation, and Monitoring','External & CP'],
+ ['AMPP','SP0572','Design, Installation, Operation, and Maintenance of Impressed Current Deep Anode Systems','External & CP'],
+ ['AMPP','SP0286','Electrical Isolation of Cathodically Protected Pipelines','External & CP'],
+ ['AMPP','SP0200','Steel-Cased Pipeline Practices','External & CP'],
+ ['AMPP','SP0193','Application of Cathodic Protection to Control External Corrosion of Carbon Steel On-Grade Storage Tank Bottoms','External & CP'],
+ ['AMPP','SP0285','Corrosion Control of Underground Storage Tank Systems by Cathodic Protection','External & CP'],
+ ['AMPP','SP0388','Impressed Current Cathodic Protection of Internal Submerged Surfaces of Carbon Steel Water Storage Tanks','External & CP'],
+ ['AMPP','SP0176','Corrosion Control of Submerged Areas of Permanently Installed Steel Offshore Structures Associated with Petroleum Production','External & CP'],
+ ['AMPP','SP0115 / ISO 15589-2','Cathodic Protection of Pipeline Transportation Systems, Part 2: Offshore Pipelines','External & CP'],
+ ['AMPP','SP0198','Control of Corrosion Under Thermal Insulation and Fireproofing Materials: A Systems Approach','External & CP'],
+ ['AMPP','SP0204','Stress Corrosion Cracking (SCC) Direct Assessment Methodology','Cracking & materials'],
+ ['AMPP','SP0206','Internal Corrosion Direct Assessment Methodology for Pipelines Carrying Normally Dry Natural Gas (DG-ICDA)','Internal'],
+ ['AMPP','SP0208','Internal Corrosion Direct Assessment Methodology for Liquid Petroleum Pipelines (LP-ICDA)','Internal'],
+ ['AMPP','SP0110','Wet Gas Internal Corrosion Direct Assessment Methodology for Pipelines (WG-ICDA)','Internal'],
+ ['AMPP','SP0116','Multiphase Flow Internal Corrosion Direct Assessment (MP-ICDA) Methodology for Pipelines','Internal'],
+ ['AMPP','SP0106','Control of Internal Corrosion in Steel Pipelines and Piping Systems','Internal'],
+ ['AMPP','SP0775','Preparation, Installation, Analysis, and Interpretation of Corrosion Coupons in Hydrocarbon Operations','Internal'],
+ ['AMPP','SP0499','Corrosion Control and Monitoring in Seawater Injection Systems','Internal'],
+ ['AMPP','SP21472','Internal Corrosion Mitigation for Hydrotesting and Wet Lay-Up of Onshore and Offshore Pipelines, Risers and Subsea Equipment','Internal'],
+ ['AMPP','TM0212','Detection, Testing, and Evaluation of Microbiologically Influenced Corrosion on Internal Surfaces of Pipelines','MIC'],
+ ['AMPP','TM0106','Detection, Testing, and Evaluation of Microbiologically Influenced Corrosion on External Surfaces of Buried Pipelines','MIC'],
+ ['AMPP','TM0194','Field Monitoring of Bacterial Growth in Oil and Gas Systems','MIC'],
+ ['AMPP','MR0175 / ISO 15156','Materials for Use in H₂S-Containing Environments in Oil and Gas Production','Cracking & materials'],
+ ['AMPP','MR0103 / ISO 17945','Metallic Materials Resistant to Sulfide Stress Cracking in Corrosive Petroleum Refining Environments','Cracking & materials'],
+ ['AMPP','TM0177','Laboratory Testing of Metals for Resistance to Sulfide Stress Cracking and Stress Corrosion Cracking in H₂S Environments','Cracking & materials'],
+ ['AMPP','TM0284','Evaluation of Pipeline and Pressure Vessel Steels for Resistance to Hydrogen-Induced Cracking','Cracking & materials'],
+ ['AMPP','TM0169 / ASTM G31','Laboratory Immersion Corrosion Testing of Metals','Testing'],
+ ['AMPP','SP0102','In-Line Inspection of Pipelines','Integrity & risk'],
+ ['AMPP','SP21466','Materials Sustainability Framework Based on Corrosion Management System','Integrity & risk'],
+ ['AMPP','Guide 21569','Implementing Corrosion Control Methodologies to Align with New PHMSA Regulatory Procedures','Integrity & risk'],
+ ['AMPP','G193','Standard Terminology and Acronyms Relating to Corrosion','Testing'],
+ ['AMPP','SP0394','Application, Performance, and Quality Control of Plant-Applied Single-Layer Fusion-Bonded Epoxy External Pipe Coating','Coatings'],
+ ['AMPP','SP0490','Holiday Detection of Fusion-Bonded Epoxy External Pipeline Coatings','Coatings'],
+ ['AMPP','SSPC-SP 1','Solvent Cleaning','Coatings'],
+ ['AMPP','SSPC-SP 5 / NACE No. 1','White Metal Blast Cleaning','Coatings'],
+ ['AMPP','SSPC-SP 10 / NACE No. 2','Near-White Metal Blast Cleaning','Coatings'],
+ ['AMPP','SSPC-PA 2','Procedure for Determining Conformance to Dry Coating Thickness Requirements','Coatings'],
+ ['AMPP','TR21544','Corrosion and Mitigation Techniques for Fire Protection Piping Systems','Internal'],
+ ['DNV','DNV-RP-B401','Cathodic protection design','External & CP'],
+ ['DNV','DNV-RP-F103','Cathodic protection of submarine pipelines','External & CP'],
+ ['DNV','DNV-RP-B101','Corrosion protection of floating production and storage units','External & CP'],
+ ['DNV','DNV-RP-0416','Corrosion protection for wind turbines','External & CP'],
+ ['DNV','DNV-RP-F102','Pipeline field joint coating and field repair of linepipe coating','Coatings'],
+ ['DNV','DNV-RP-F106','Factory applied external pipeline coatings for corrosion control','Coatings'],
+ ['DNV','DNV-RP-G109','Risk based management of corrosion under insulation','External & CP'],
+ ['DNV','DNV-RP-F101','Corroded pipelines','Integrity & risk'],
+ ['DNV','DNV-RP-F116','Integrity management of submarine pipeline systems','Integrity & risk'],
+ ['DNV','DNV-RP-F206','Riser integrity management','Integrity & risk'],
+ ['DNV','DNV-RP-0002','Integrity management of subsea production systems','Integrity & risk'],
+ ['DNV','DNV-RP-G101','Risk based inspection of offshore topsides static mechanical equipment','Integrity & risk'],
+ ['DNV','DNV-ST-F101','Submarine pipeline systems','Integrity & risk'],
+ ['DNV','DNV-ST-F201','Riser systems','Integrity & risk'],
+ ['DNV','DNV-RP-F104','Design and operation of carbon dioxide pipelines','Internal'],
+ ['DNV','DNV-RP-F123','Hydrogen pipeline systems','Cracking & materials'],
+ ['DNV','DNV-RP-F115','Pre-commissioning of submarine pipelines','Internal'],
+ ['DNV','DNV-RP-F112','Duplex stainless steel: design against hydrogen induced stress cracking','Cracking & materials'],
+ ['DNV','DNV-RP-O501','Managing sand production and erosion','Erosion'],
+ ['DNV','DNV-RP-0171','Testing of rotor blade erosion protection systems','Erosion'],
+ ['DNV','DNV-RP-0573','Evaluation of erosion and delamination for leading edge protection systems of rotor blades','Erosion'],
+ ['DNV','DNV-RP-0665','Assurance of machine learning applications','Digital & ML'],
+ ['DNV','DNV-RP-A204','Assurance of digital twins','Digital & ML'],
+ ['DNV','DNV-RP-0510','Assurance of data-driven applications','Digital & ML'],
+ ['DNV','DNV-RP-0497','Assurance of data quality management','Digital & ML']
+];
+const DNVID = {"DNV-RP-B401": "75C22DCADED74768B5949B43744C1FB0", "DNV-RP-F103": "AE535BFA57044333848265AE219D77E7", "DNV-RP-0416": "C034981CA1A44BDA80D89B9FDF83DAC4", "DNV-RP-F102": "81A48B86A5814C17AD80090CB03C8A52", "DNV-RP-F106": "E53D050A9B1149DABF2AF0F6E4BCC966", "DNV-RP-G109": "1AC313866C70403EBB7E357F3187971D", "DNV-RP-F101": "0215820E885F425888CACF6155128EAE", "DNV-RP-F116": "14B7904CF4E74E239CAA26F66D6B9969", "DNV-RP-F206": "39A08217701C42678B41991D2D25580E", "DNV-RP-0002": "33A8F33DDCD0494E9B9B6294606969EF", "DNV-RP-G101": "966B549194134D778D20A40E12A8E146", "DNV-ST-F101": "FA065CAF9BBB4EDCAD1F11AFD03F3560", "DNV-ST-F201": "5948450F0D6B4529AE9F005AF5A44243", "DNV-RP-F104": "C350F68D9CCE4053B855345F5B45876B", "DNV-RP-F123": "680CC651DD9C48AC8194D55BC1D185F0", "DNV-RP-F115": "C205A6C15D494095B9DB55E76D290B6A", "DNV-RP-F112": "343192DBC65E4B55ACFE2683E995CC9D", "DNV-RP-O501": "80E6A312EEFC4B16A4B37483B6AB8997", "DNV-RP-0171": "712C693DEDA640099E661414AFDEE485", "DNV-RP-0573": "33994B586F7043EFAFA72320E11687BE", "DNV-RP-0665": "FDF1D6AEDDEB45AD84DBABCF6EB261F8", "DNV-RP-A204": "3477D4F654EC41A2B788AE0CD7F3F1B9", "DNV-RP-0510": "A3BD589F9221462FBE264D056AAD08BD", "DNV-RP-0497": "5742E350F85F4892926C2C5720E844A5"};
+const stdQ = c => c.split(' / ')[0].replace(/^SSPC-/, 'SSPC-').trim();
+const stdLink = s => s[0] === 'DNV'
+  ? (DNVID[s[1]] ? ['https://standards.dnv.com/explorer/document/' + DNVID[s[1]], 'DNV (free, login)'] : ['https://www.dnv.com/rules-standards/', 'DNV Rules & Standards'])
+  : ['https://store.ampp.org/search?q=' + encodeURIComponent(stdQ(s[1])), 'AMPP store'];
+const AREAS = ['All', 'AMPP', 'DNV', ...new Set(STD.map(s => s[3]))];
+let sf = 'All';
+$('schips').innerHTML = AREAS.map(a => `<button class="chip" aria-pressed="${a === sf}" data-a="${esc(a)}">${esc(a)}</button>`).join('');
+$('schips').onclick = e => { const b = e.target.closest('button'); if (!b) return; sf = b.dataset.a; $('schips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); srun(); };
+function srun() {
+  const q = $('sq').value.trim().toLowerCase();
+  const rows = STD.filter(s => (sf === 'All' || s[0] === sf || s[3] === sf) && (!q || s.join(' ').toLowerCase().includes(q)));
+  $('stbody').innerHTML = rows.map(s => { const [u, l] = stdLink(s); return `<tr><td><span class="org ${s[0]}">${s[0]}</span></td><td class="code">${esc(s[1])}</td><td>${esc(s[2])}</td><td>${esc(s[3])}</td></tr>`; }).join('') || '<tr><td colspan="4">No standard matches. Try a shorter word.</td></tr>';
+  $('scount').textContent = rows.length + ' of ' + STD.length;
+}
+$('sq').addEventListener('input', srun);
+
+/* ---------- papers ---------- */
+const AMPP = 'https://content.ampp.org/';
+const MINE = [
+ { y: 2027, t: 'A Framework for Evaluating Microbial Detection & Analysis Technologies for Pipeline Integrity Management', a: 'T. Addis (DNV); K. Esaklul (Occidental); R. Eckert (Microbial Corrosion Consulting); T. L. Skovhus (VIA University College)', v: 'AMPP CORROSION 2027, paper C2027-00050', tp: ['MIC'], s: 'Groups microbial detection methods (culture, DNA, enzyme and indirect techniques) and scores them on field usability, activity detection, diversity and quantitative output, sample handling and time to result, giving a repeatable way to choose tools for MIC programs.' },
+ { y: 2027, t: 'A Practical Scorecard for Deploying Machine Learning in Corrosion Risk and Integrity Management', a: 'T. Addis, F. Ayello, J. Lachey, G. Liu (DNV)', v: 'AMPP CORROSION 2027, paper C2027-00051', tp: ['ML / AI'], s: 'A scorecard that rates ML corrosion models on data quality, interpretability, consistency with physics, uncertainty handling, validation and operational readiness, so that accuracy alone is not taken as proof a model is fit to deploy.' },
+ { y: 2026, t: 'Machine Learning in Pipeline Corrosion Management: How to Identify and Avoid Bad Machine Learning Models', a: 'F. Ayello, T. Addis, J. Lachey, G. Liu (DNV)', v: 'International Pipeline Conference IPC2026, paper IPC2026-186333, Calgary', tp: ['ML / AI'], s: 'Compares neural networks and Bayesian networks for corrosion prediction, names the common failings (unrepresentative data, opaque models, missing uncertainty) and proposes best practices and an ML model scorecard.' },
+ { y: 2026, t: 'Probabilistic Oil and Gas Pipeline Corrosion Risk Management Using Bayesian Networks: Over 10 Years of Lessons Learned', a: 'F. Ayello, G. Liu, T. Addis (DNV); L. S. Teh (Saudi Aramco)', v: 'International Pipeline Conference IPC2026, paper IPC2026-186326, Calgary', tp: ['ML / AI', 'Internal', 'External'], s: 'Reviews a decade of field use of Bayesian-network corrosion models that combine mechanistic models, field data and expert judgment, from the original internal corrosion model to external corrosion, multiphase and offshore versions, with case studies on inspection and mitigation decisions.' },
+ { y: 2026, t: 'Dead Leg Corrosion in Pipelines: A Review of Management Strategies', a: 'T. Addis, H. Bidmus (DNV); A. Aldulaijan (Saudi Aramco)', v: 'International Pipeline Conference IPC2026, paper IPC2026-186276, Calgary', tp: ['Internal', 'MIC'], s: 'Combines operator interviews and a literature review to set out how dead legs are assessed (including MIC susceptibility), mitigated (chemical treatment, flushing) and inspected (UT, guided wave, newer monitoring), with recommendations for corrosion management programs.' },
+ { y: 2026, t: 'Enhancing Pipeline Integrity with Probabilistic Digital Twins and Bayesian Machine Learning', a: 'F. Ayello, G. Liu, E. Faust, T. Addis, C. Kagarise, A. Brust (DNV); F. M. Al-Mutahhar, L. S. Teh, M. Al Jumaah, A. Alabdullatif (Saudi Aramco)', v: 'AMPP CORROSION 2026, paper C2026-00407', tp: ['ML / AI', 'Internal'], s: 'Bayesian-network digital twin for uniform corrosion, localized corrosion and erosion, trained on over a million MULTICORP 5.5.2 runs; the case study gave about 70% probability of 0.2–0.5 mm/y against a measured 0.3 mm/y.', u: AMPP + 'ampp/proceedings-pdf/CONF_MAR26/2026/1/1669047/c2026-00407.pdf' },
+ { y: 2018, t: 'Evaluation of Offshore Coating Systems on Pitted Stainless Steels', a: 'T. Tran Addis, A. Bodington, C. Fonseca (BP); B. T. A. Chang (PolyLab)', v: 'NACE CORROSION 2018, paper 10487', tp: ['External', 'Coatings'], s: 'Test protocol for coating pitted 316 stainless steel offshore: ten systems screened by permeance, adhesion after cyclic salt fog, underfilm corrosion and holiday-free film over pits; systems 2, 6 and 7 qualified, with the primer brushed into pits.', u: AMPP + 'nace/proceedings-pdf/CONF_APR2018/2018/1/1065903/c2018-10487.pdf' },
+ { y: 2015, t: 'Corrosion of Mild Steel in an Aqueous CO₂ Environment: Basic Electrochemical Mechanisms Revisited', a: 'T. Tran, B. Brown, S. Nesic (Ohio University ICMT)', v: 'NACE CORROSION 2015, paper 5671', tp: ['Internal', 'Mechanisms'], s: 'Cathodic sweeps up to 10 bar CO₂ show carbonic acid raises the limiting current but not the charge-transfer current, which points to a buffering role rather than direct H₂CO₃ reduction.', u: AMPP + 'nace/proceedings-pdf/CONF_MAR2015/2015/1/1063862/c2015-05671.pdf' },
+ { y: 2013, t: 'Investigation of the Mechanism for Acetic Acid Corrosion of Mild Steel', a: 'T. Tran, B. Brown, S. Nesic (Ohio University ICMT); B. Tribollet (CNRS)', v: 'NACE CORROSION 2013, paper 2487', tp: ['Internal', 'Mechanisms'], s: 'Sweeps and EIS on stainless and X65 electrodes at pH 2–4 show acetic acid affects only the limiting current, supporting the buffering mechanism over direct reduction.', u: AMPP + 'nace/proceedings-pdf/CONF_MAR2013/2013/1/1037995/c2013-02487.pdf' }
+];
+const OP = 'https://onepetro.org/', CA = 'https://content.ampp.org/';
+const DNV = [
+ { y: 2014, t: 'Practical Aspects of MIC Detection, Monitoring and Management in the Oil and Gas Industry', a: 'T. L. Skovhus, R. B. Eckert (DNV GL)', v: 'NACE CORROSION 2014, paper 3920', tp: ['MIC'], u: 'https://www.uwo.ca/sci/correct/csi_cat/csi_2026calgary/c_2014_c2014-3920.pdf' },
+ { y: 2019, t: 'Pipeline Failure Investigation: Is it MIC?', a: 'R. B. Eckert (DNV GL), T. L. Skovhus (VIA University College)', v: 'Materials Performance, Feb 2019', tp: ['MIC', 'Failure analysis'], u: 'https://www.ucviden.dk/en/publications/pipeline-failure-investigation-is-it-mic/' },
+ { y: 2019, t: 'A Framework for Conducting Analysis of Microbiologically Influenced Corrosion Failures', a: 'S. P. Kotu, R. B. Eckert (DNV GL)', v: 'Inspectioneering Journal 25(4), Jul/Aug 2019', tp: ['MIC', 'Failure analysis'], u: 'https://www.dnv.com/energy/services/pipelines/framework-for-conducting-analysis-of-mic-failures/' },
+ { y: 2023, t: 'Monitoring oilfield pipelines: biomarker technology for diagnosing microbial corrosion', a: 'S. P. Kotu, J. Vera (DNV); S. Lahme (ExxonMobil); S. Rosolina (Microbial Insights)', v: 'World Pipelines, Feb 2023', tp: ['MIC'], u: 'https://www.worldpipelines.com/project-news/24022023/monitoring-oilfield-pipelines/' },
+ { y: 2014, t: 'Quantitative Assessment of Corrosion Probability: a Bayesian Network Approach', a: 'F. Ayello, S. Jain, N. Sridhar, G. H. Koch', v: 'Corrosion 70(11):1128–1147, 2014', tp: ['ML / AI', 'Internal'] },
+ { y: 2016, t: 'Corrosion Risk Assessment Using Bayesian Networks: Lessons Learned', a: 'F. Ayello, N. Sridhar, A. Sanchez, G. Koch, S. Guan', v: 'NACE Corrosion Risk Management Conference, Houston, 2016', tp: ['ML / AI'] },
+ { y: 2017, t: 'How Many Excavations Are Required to Confirm the Absence of SCC on a Pipeline?', a: 'F. Ayello, T. Bubenik, A. Sanchez, N. Sridhar', v: 'NACE CORROSION 2017, paper 9346', tp: ['ML / AI', 'External'] },
+ { y: 2019, t: 'Decision Making through a Bayesian Network for a Pipeline in Design', a: 'F. Ayello, G. Liu, J. Zhang', v: 'The APPEA Journal 59:156–165, 2019', tp: ['ML / AI', 'Internal'], u: 'https://doi.org/10.1071/AJ18048' },
+ { y: 2018, t: 'Bayesian network threat models for natural gas pipelines (MARV): external corrosion', a: 'F. Ayello, N. Sridhar (DNV GL); A. Mosleh, C. Jackson (UCLA)', v: 'California Energy Commission report CEC-500-2018-023', tp: ['ML / AI', 'External'], u: 'https://www.energy.ca.gov/sites/default/files/2021-06/CEC-500-2018-023.pdf' },
+ { y: 2024, t: 'Bayesian Network Modeling of Corrosion', a: 'N. Sridhar (ed.), with DNV contributors', v: 'Springer, 2024 (book)', tp: ['ML / AI'], u: 'https://link.springer.com/978-3-031-56130-6' },
+ { y: 2015, t: 'Corrosion Threat Assessment of Crude Oil Flow Lines Using Bayesian Network Model', a: 'G. Koch, F. Ayello, V. Khare, N. Sridhar, A. Moosavi', v: 'Corrosion Engineering, Science and Technology 50(3):236–247, 2015', tp: ['ML / AI', 'Internal', 'External'] },
+ { y: 2002, t: 'Internal Corrosion Direct Assessment of Gas Transmission Pipelines: Methodology', a: 'O. Moghissi (CC Technologies, now DNV), P. Dusek (GTI), N. Sridhar (SwRI), L. Norris', v: 'GRI-02/0057 final report, incorporated in 49 CFR 192', tp: ['Internal'], u: 'https://law.resource.org/pub/us/cfr/ibr/004/gri.02-0057.2002.pdf' },
+ { y: 2002, t: 'Internal Corrosion Direct Assessment of Gas Transmission Pipelines', a: 'O. Moghissi, L. Norris, P. Dusek, B. Cookingham', v: 'NACE CORROSION 2002, paper 02087', tp: ['Internal'], u: 'https://store.ampp.org/02087-internal-corrosion-direct-assessment-' },
+ { y: 2010, t: 'Reliable Pipeline Transportation of Ethanol Blends', a: 'N. Sridhar (DNV)', v: 'DNV report 2010-9373 for PHMSA/PRCI', tp: ['Internal'], u: 'https://rosap.ntl.bts.gov/view/dot/34504/dot_34504_DS1.pdf' },
+ { y: 2010, t: 'Determine the Requirements for Existing Pipeline, Tank, and Terminal Systems to Transport Ethanol Without Cracking', a: 'J. A. Beavers (DNV Columbus)', v: 'PRCI final report SCC-4-4, June 2010', tp: ['Internal', 'Failure analysis'], u: 'https://primis.phmsa.dot.gov/rd/FileGet/6221/Final_Report_SCC-4-4_-_June_15.pdf' },
+ { y: 2013, t: 'Engineering Critical Assessment in Sour Service by Fracture and Fatigue Small Scale Sour Testing', a: 'R. Thodla, C. Scott, T. Fukuba, N. Hisamune, J. Nakamura, F. Gui', v: '2013', tp: ['Internal'] },
+ { y: 2014, t: 'Fatigue crack growth of ultra-high-strength drill pipe steel (UD-165) in sour environments', a: 'M. Ziomek-Moroz, J. A. Hawk, K. Collins (NETL); R. Thodla, F. Gui (DNV)', v: 'ECS 225th Meeting, 2014', tp: ['Internal'], u: 'https://ecs.confex.com/ecs/225/webprogram/Paper29654.html' },
+ { y: 2023, t: 'H₂S limits in CO₂ pipelines: CO2 Safe & Sour JIP (basis for DNV-RP-F104 update)', a: 'R. Thodla (DNV)', v: 'NETL presentation, 2023', tp: ['Internal'], u: 'https://netl.doe.gov/sites/default/files/netl-file/23TFRW_Thodla.pdf' },
+ { y: 2010, t: 'Dissecting Coating Disbondments', a: 'S. Brossia (DNV Columbus)', v: 'Final report for PHMSA, 2010', tp: ['External'], u: 'https://primis.phmsa.dot.gov/rd/FileGet/6337/dissecting_coating_disbondment_final_report_rev1.pdf' },
+ { y: 2016, t: 'International Measures of Prevention, Application, and Economics of Corrosion Technologies Study (IMPACT)', a: 'G. Koch, J. Varney, N. Thompson, O. Moghissi, M. Gould, J. Payer', v: 'NACE International, 2016', tp: ['External', 'Internal'] },
+ { y: 2016, t: 'Technical Root Cause Analysis of Delmont Line 27 Failure, April 29, 2016', a: 'DNV GL for Spectra Energy Partners', v: 'Report OAPUS307KKRA, Oct 2016', tp: ['Failure analysis'], u: 'https://www.phmsa.dot.gov/sites/phmsa.dot.gov/files/docs/foia/57946/technical-root-cause-spectra-20161014.pdf' },
+ { y: null, t: 'Getting to the bottom of onshore pipeline failure (168 DNV investigations and 3,191 incidents)', a: 'DNV GL', v: 'DNV perspective article', tp: ['Failure analysis'], u: 'https://dnv.com/oilgas/perspectives/getting-to-the-bottom-of-onshore-pipeline-failure' },
+ { y: null, t: 'Tubes and piping are the most failure-prone components (1,000+ failure cases)', a: 'DNV laboratories', v: 'DNV article', tp: ['Failure analysis'], u: 'https://www.dnv.com/energy/services/laboratories-test-facilities/article/tubes-and-piping-are-the-most-failure-prone-components/' },
+ { y: 2018, t: 'Modeling of Microbiologically Influenced Corrosion (MIC) in the Oil and Gas Industry: Past, Present and Future', a: 'C. Taylor, R. Eckert (DNV GL), S. J. Hashemi', v: 'NACE CORROSION 2018, paper 11398', tp: ['MIC', 'ML / AI'], u: OP + 'NACECORR/proceedings-abstract/CORR18/All-CORR18/NACE-2018-11398/126151' },
+ { y: 2019, t: 'A Preliminary Molecular Simulation Study on the Use of HS⁻ as a Parameter to Assess the Effect of Surface Deposits on SRB-Initiated Pitting', a: 'R. Eckert (DNV GL) et al.', v: 'NACE CORROSION 2019, paper 12888', tp: ['MIC'], u: OP + 'NACECORR/proceedings-abstract/CORR19/All-CORR19/NACE-2019-12888/127178' },
+ { y: 2021, t: 'Using Failure Analysis to Optimize Corrosion Mitigation Costs', a: 'R. B. Eckert (DNV GL), T. L. Skovhus', v: 'AMPP CORROSION 2021', tp: ['Failure analysis', 'MIC'], u: CA + 'nace/proceedings/CONF_APR2021/2021/1/59355' },
+ { y: 2022, t: 'Optimizing Corrosion Mitigation Costs Using Failure Analysis', a: 'R. B. Eckert, T. L. Skovhus', v: 'Materials Performance 61(2):50–55, 2022', tp: ['Failure analysis', 'MIC'], u: CA + 'materials-performance/article/61/2/50/39366/Optimizing-Corrosion-Mitigation-Costs-Using' },
+ { y: 2021, t: 'Laboratory Investigation of Biocide Treated Waters to Inhibit Biofilm Growth and Reduce the Potential for MIC', a: 'S. P. Kotu (DNV GL) et al.', v: 'AMPP CORROSION 2021, paper C2021-16209', tp: ['MIC'], u: CA + 'nace/proceedings-abstract/CONF_APR2021/2021/1/59375' },
+ { y: 2023, t: 'Unexpected Consequence of Biocide Addition on Corrosion', a: 'S. P. Kotu, C. Kagarise (DNV)', v: 'AMPP Annual Conference 2023, paper 19326', tp: ['MIC', 'Internal'], u: OP + 'amppcorr/proceedings-abstract/AMPP23/AMPP23/AMPP-2023-19326/527059' },
+ { y: 2024, t: 'Internal Corrosion Prevention During Hydrostatic Testing and Wet Layup of Pipelines: Approach and Case Study', a: 'S. P. Kotu, C. Kagarise (DNV), R. B. Eckert (Microbial Corrosion Consulting)', v: 'AMPP Annual Conference 2024, paper C2024-20594', tp: ['MIC', 'Internal'], u: CA + 'ampp/proceedings-abstract/CONF_MAR2024/2024/1/60362' },
+ { y: 2012, t: 'A Bayesian Network Based Pipeline Risk Management', a: 'F. Ayello, N. Sridhar (DNV)', v: 'NACE CORROSION 2012, paper 1123', tp: ['ML / AI'], u: OP + 'NACECORR/proceedings-abstract/CORR12/All-CORR12/NACE-2012-1123/119822' },
+ { y: 2014, t: 'Probabilistic Assessment of Stress Corrosion Cracking of Pipelines', a: 'S. Jain, F. Ayello, V. Khare, N. Sridhar (DNV)', v: 'NACE CORROSION 2014', tp: ['ML / AI', 'External'], u: OP + 'NACECORR/CORR14/conference/All-CORR14' },
+ { y: 2015, t: 'Probabilistic Assessment of External Corrosion Rates in Buried Oil and Gas Pipelines', a: 'S. Jain, A. N. Sánchez, S. Guan, S. Wu, F. Ayello, N. Sridhar (DNV GL); Q. Feng, B. Yan', v: 'NACE CORROSION 2015', tp: ['ML / AI', 'External'], u: OP + 'NACECORR/CORR15/conference/CORR15' },
+ { y: 2015, t: 'Approaches to Probabilistic Assessment of Radioactive Waste Tank Integrity', a: 'N. Sridhar, F. Ayello, C. Taylor, L. Dalton', v: 'NACE CORROSION 2015', tp: ['ML / AI'], u: OP + 'NACECORR/CORR15/conference/CORR15' },
+ { y: 2018, t: 'Probabilistic Performance Assessment of Bolts Used in Oil and Gas Drilling and Production Systems', a: 'N. Sridhar, C. Taylor, R. Thodla (DNV GL)', v: 'NACE CORROSION 2018', tp: ['ML / AI', 'Cracking, H₂ & CCS'], u: OP + 'NACECORR/CORR18/conference/CORR18' },
+ { y: 2019, t: 'Application of Probabilistic Model in Pipeline Direct Assessment', a: 'S. Guan, F. Ayello, N. Sridhar (DNV GL); X. Han, Q. Feng, Y. Yang (PetroChina)', v: 'NACE CORROSION 2019, paper 12718', tp: ['ML / AI', 'External'], u: OP + 'NACECORR/proceedings-abstract/CORR19/CORR19/NACE-2019-12718/126964' },
+ { y: 2019, t: 'Development of a Probabilistic Model for Assessing Pipeline Third Party Damage Threats', a: 'S. Guan, F. Ayello, N. Sridhar (DNV GL); J. Liu, Q. Feng', v: 'NACE CORROSION 2019, paper 12719', tp: ['ML / AI'], u: OP + 'NACECORR/proceedings-abstract/CORR19/CORR19/NACE-2019-12719/126983' },
+ { y: 2021, t: 'A Probabilistic Approach to Determine the Pipeline Erosion Rate by Capturing the Current Models (SPPS and DNV-RP-O501)', a: 'G. Liu, F. Ayello, J. Vera, R. Eckert, P. Bhat (DNV GL)', v: 'AMPP CORROSION 2021, paper C2021-16647', tp: ['ML / AI', 'Internal'], u: CA + 'nace/proceedings-abstract/CONF_APR2021/2021/1/59449' },
+ { y: 2022, t: 'Decision Making Under Uncertain Erosion Conditions Using the Probabilistic Model', a: 'G. Liu, J. Vera, F. Ayello, R. Eckert (DNV)', v: 'AMPP Annual Conference 2022', tp: ['ML / AI', 'Internal'], u: OP + 'amppcorr/AMPP22/conference/AMPP22' },
+ { y: 2022, t: 'Guideline to Determine Erosional Velocity for Liquid Hydrocarbon Transmission Pipelines', a: 'F. Ayello, G. Liu (DNV)', v: 'AMPP Annual Conference 2022', tp: ['Internal', 'ML / AI'], u: OP + 'amppcorr/proceedings-abstract/AMPP22/3-AMPP22/D031S029R001/488870' },
+ { y: 2022, t: 'Combination of High pH SCC and Near-Neutral pH SCC Models Using Bayesian Networks', a: 'F. Ayello (DNV) et al.', v: 'AMPP Annual Conference 2022', tp: ['ML / AI', 'External'], u: OP + 'amppcorr/proceedings-abstract/AMPP22/4-AMPP22/D041S045R002/488897' },
+ { y: 2023, t: 'A Prediction of Corrosion-Related Leakage on Distribution Pipelines via Machine Learning Method', a: 'Z. Zhang, G. Liu (DNV)', v: 'AMPP Annual Conference 2023, paper 18972', tp: ['ML / AI', 'External'], u: OP + 'amppcorr/proceedings-abstract/AMPP23/AMPP23/AMPP-2023-18972/526844' },
+ { y: 2024, t: 'Using Machine Learning to Assess Internal Corrosion Constituent Thresholds', a: 'C. Kagarise (DNV) et al.', v: 'AMPP Annual Conference 2024, paper 20677', tp: ['ML / AI', 'Internal'], u: OP + 'amppcorr/proceedings-abstract/AMPP24/AMPP24/AMPP-2024-20677/556666' },
+ { y: 2025, t: 'Probabilistic Assessment of Hydrogen Transportation System Components', a: 'F. Ayello (DNV) et al.', v: 'AMPP Annual Conference 2025', tp: ['ML / AI', 'Cracking, H₂ & CCS'], u: CA + 'ampp/proceedings-abstract/CONF_APR25/2025/1/97281' },
+ { y: 2011, t: 'Integrated Sensor Networks for Corrosion Under Insulation: Monitoring, Cost Reduction, and Life Extension Strategies', a: 'F. Ayello, D. Hill, S. Marion, N. Sridhar (DNV Research & Innovation)', v: 'NACE CORROSION 2011, paper 11281', tp: ['External', 'ML / AI'], u: 'https://www.onepetro.org/conference-paper/NACE-11281' },
+ { y: 2011, t: 'Crude Oil Chemistry Effects on Inhibition of Corrosion and Phase Wetting', a: 'F. Ayello, W. Robbins, S. Richter, S. Nesic', v: 'NACE CORROSION 2011, paper 11060', tp: ['Internal'], u: OP + 'NACECORR/proceedings-abstract/CORR11/CORR11/NACE-11060/120550' },
+ { y: 2018, t: 'Correlation Between Critical Micelle Concentration and CO₂ Corrosion Inhibition Efficiency of Quaternary Ammonium Compounds', a: 'X. Li, S. Chawla, J. Vera (DNV GL)', v: 'NACE CORROSION 2018, paper 11476', tp: ['Internal'], u: OP + 'NACECORR/proceedings-abstract/CORR18/CORR18/NACE-2018-11476/126144' },
+ { y: 2025, t: 'Chemical Interactions and Corrosion in Impure CO₂ Pipeline Transport', a: 'K. D. Ralston, K. Buckingham, C. Kagarise, J. A. Beavers (DNV)', v: 'AMPP Annual Conference 2025, paper C2025-00003', tp: ['Internal', 'Cracking, H₂ & CCS'], u: CA + 'ampp/CONF_APR25/volume/2025' },
+ { y: 2025, t: 'Revised Guidelines for CO₂ Pipeline Transport: Addressing Impurities and Safety (DNV-RP-F104 JIP)', a: 'DNV', v: 'AMPP Annual Conference 2025, paper 00405', tp: ['Internal', 'Cracking, H₂ & CCS'], u: OP + 'amppcorr/proceedings-abstract/AMPP25/AMPP25/AMPP-2025-00405/716818' },
+ { y: 2024, t: 'Is the Standardized SSC Testing Approach Applicable for Dense Phase CO₂ Applications?', a: 'K. Solberg, K. Lønvik (DNV, Høvik) et al.', v: 'AMPP Annual Conference 2024, paper C2024-20933', tp: ['Cracking, H₂ & CCS'], u: CA + 'ampp/proceedings-abstract/CONF_MAR2024/2024/1/60562' },
+ { y: 2024, t: 'Corrosion Assessment of Carbon Steel Firewater Pipes after 20+ and 40+ Years in Offshore Operation', a: 'A. K. Egtvedt, K. Lønvik (DNV, Høvik)', v: 'AMPP Annual Conference 2024', tp: ['Internal', 'Failure analysis'], u: CA + 'ampp/proceedings-abstract/CONF_MAR2024/2024/1/60454' },
+ { y: 2010, t: 'Conducting Electrochemical Measurements in Fuel-Grade Ethanol Using Microelectrodes', a: 'F. Gui, N. Sridhar (DNV)', v: 'Corrosion 66(4):045005, 2010', tp: ['Internal', 'Cracking, H₂ & CCS'], u: 'https://doi.org/10.5006/1.3381570' },
+ { y: 2011, t: 'Compatibility of Carbon Steel with Isobutanol', a: 'N. Sridhar (DNV) et al.', v: 'NACE CORROSION 2011, paper 11139', tp: ['Internal'], u: OP + 'NACECORR/proceedings-abstract/CORR11/CORR11/NACE-11139/120635' },
+ { y: 2009, t: 'Performance of Elastomeric Materials in Gasoline–Ethanol Blends: A Review', a: 'A. Ertekin, N. Sridhar (DNV Research & Innovation)', v: 'NACE CORROSION 2009, paper 09533', tp: ['Internal'], u: OP + 'NACECORR/proceedings-abstract/CORR09/All-CORR09/NACE-09533/126658' },
+ { y: 2017, t: 'Local Corrosion Chemistry: A Review', a: 'N. Sridhar (DNV GL)', v: 'Corrosion 73(1):18–30, 2017', tp: ['Internal'], u: 'https://doi.org/10.5006/2246' },
+ { y: 2004, t: 'External Corrosion Direct Assessment (ECDA) Validation through Correlation between Indications and Control Excavations', a: 'O. Moghissi, W. Harper, M. Celinski, V. Sottile, D. Dimeo (CC Technologies, now DNV)', v: 'NACE CORROSION 2004, paper 04187', tp: ['External'], u: 'https://doi.org/10.5006/C2004-04187' },
+ { y: 2004, t: 'Stress Corrosion Cracking Prediction Model', a: 'J. A. Beavers, W. V. Harper (CC Technologies, now DNV)', v: 'NACE CORROSION 2004, paper 04189', tp: ['External', 'Cracking, H₂ & CCS'], u: 'https://doi.org/10.5006/C2004-04189' },
+ { y: 2014, t: '2013 Frank Newman Speller Award Lecture: Integrity Management of Natural Gas and Petroleum Pipelines Subject to Stress Corrosion Cracking', a: 'J. A. Beavers (DNV)', v: 'Corrosion 70(1):3, 2014', tp: ['External', 'Cracking, H₂ & CCS'], u: CA + 'corrosion/article-abstract/70/1/3/1438/2013-Frank-Newman-Speller-Award-Lecture-Integrity' },
+ { y: 2009, t: 'Performance of Composite Materials in Corrosive Conditions: Cathodic Disbondment of Composite Materials and Modeling of a Composite Repair Patch for Pipelines', a: 'N. Sridhar (DNV R&I), C. Scott (CC Technologies)', v: 'NACE CORROSION 2009, paper 09329', tp: ['External'], u: OP + 'NACECORR/proceedings-abstract/CORR09/All-CORR09/NACE-09329/128711' },
+ { y: 2022, t: 'Design of Cathodic Protection System for Duplex Stainless-Steel Pipeline: Protection Criteria and Hydrogen Embrittlement Management', a: 'K. Buckingham (DNV GL) et al.', v: 'AMPP Annual Conference 2022', tp: ['External', 'Cracking, H₂ & CCS'], u: CA + 'ampp/proceedings-abstract/CONF_MAR2022/2022/1/59819' },
+ { y: 2019, t: 'Laboratory Testing in Leachate Environments to Understand Stress Corrosion Cracking on an Insulated Above-Ground Pipeline', a: 'B. N. Padgett, M. B. Klages, J. A. Beavers (DNV GL)', v: 'NACE CORROSION 2019', tp: ['Failure analysis', 'External'], u: CA + 'nace/proceedings-abstract/CONF_MAR2019/2019/1/59003' },
+ { y: 2019, t: 'History of the First Double-Shell High-Level Nuclear Waste Tank at the Hanford Site', a: 'J. A. Beavers (DNV GL) et al.', v: 'Corrosion 75(3):292, 2019', tp: ['Failure analysis'], u: CA + 'corrosion/article-abstract/75/3/292/1879/History-of-the-First-Double-Shell-High-Level' },
+ { y: 2016, t: 'Stress Corrosion Cracking and Localized Corrosion of Carbon Steel in Nitrate Solutions', a: 'N. Sridhar, J. A. Beavers, S. Chawla, K. Evans, X. Li (DNV GL)', v: 'Corrosion 72(7):927–942, 2016', tp: ['Cracking, H₂ & CCS'], u: CA + 'corrosion/article-abstract/72/7/927/1738/Stress-Corrosion-Cracking-and-Localized-Corrosion' },
+ { y: 2016, t: 'Localized Corrosion of Corrosion Resistant Alloys in H₂S-Containing Environments', a: 'L. Cao, N. Sridhar (DNV GL) et al.', v: 'Corrosion 72(5):636, 2016', tp: ['Internal', 'Cracking, H₂ & CCS'], u: CA + 'corrosion/article-abstract/72/5/636/1715/Localized-Corrosion-of-Corrosion-Resistant-Alloys' },
+ { y: 2012, t: 'Critical Factors Affecting the Fatigue Crack Growth Rate Behavior of X65 Steels in Sour Environments', a: 'R. Thodla, F. Gui (DNV), R. Gordon', v: 'NACE CORROSION 2012, paper 1477', tp: ['Cracking, H₂ & CCS'], u: OP + 'NACECORR/proceedings-abstract/CORR12/All-CORR12/NACE-2012-1477/120104' },
+ { y: 2016, t: 'Sour Service Fatigue and Fracture Behavior of High Strength Steels', a: 'R. Thodla (DNV GL)', v: 'NACE CORROSION 2016, paper 7183', tp: ['Cracking, H₂ & CCS'], u: OP + 'NACECORR/proceedings-abstract/CORR16/CORR16/NACE-2016-7183/123578' },
+ { y: 2016, t: 'Localized Corrosion and Stress Corrosion Cracking of UNS S32750 in H₂S Containing Environment', a: 'F. Gui, L. Cao, R. Thodla (DNV)', v: 'NACE CORROSION 2016, paper C2016-07397', tp: ['Cracking, H₂ & CCS', 'Internal'], u: CA + 'nace/proceedings-abstract/CONF_MAR2016/2016/1/57339' },
+ { y: 2018, t: 'Subcritical Crack Growth Rate of X65 Steel in Offshore Applications: Sour Service', a: 'R. Thodla, F. Gui (DNV GL)', v: 'NACE CORROSION 2018, paper 10963', tp: ['Cracking, H₂ & CCS'], u: OP + 'NACECORR/proceedings-abstract/CORR18/CORR18/NACE-2018-10963/125979' },
+ { y: 2018, t: 'Environmentally Assisted Cracking of High Strength Nickel Based Alloys Under Cathodic Protection', a: 'R. Thodla (DNV GL)', v: 'NACE CORROSION 2018, paper 10700', tp: ['Cracking, H₂ & CCS'], u: OP + 'NACECORR/proceedings-abstract/CORR18/All-CORR18/NACE-2018-10700/125916' },
+ { y: 2023, t: 'Environmentally Assisted Cracking of High-Strength Nickel-Based Alloys Under Cathodic Polarization', a: 'T. Ramgopal, A. Chandra, F. Ayello (DNV) et al.', v: 'Corrosion 79(3):333–350, 2023', tp: ['Cracking, H₂ & CCS'], u: 'https://doi.org/10.5006/4176' },
+ { y: 2025, t: 'Susceptibility of Vintage Pipe to Embrittlement in Hydrogen–Natural Gas Blends', a: 'L. Cao, F. Gui (DNV)', v: 'AMPP Annual Conference 2025, paper C2025-00575', tp: ['Cracking, H₂ & CCS'], u: CA + 'ampp/proceedings-abstract/CONF_APR25/2025/1/97007' },
+ { y: 2025, t: 'Natural Gas Equipment Assessment for Hydrogen–Natural Gas Blends', a: 'M. van Essen, S. Esmaeely, S. Gersen (DNV)', v: 'AMPP Annual Conference 2025, paper C2025-00171', tp: ['Cracking, H₂ & CCS'], u: CA + 'ampp/proceedings-abstract/CONF_APR25/2025/1/96968' },
+ { y: 2026, t: 'Fracture Toughness and Fatigue Crack Growth Rate of Pipeline Steel in Industrial Hydrogen Environment', a: 'F. Gui, M. Robinson, A. Huggins-Gonzalez (DNV); L. Hollis (Cadent)', v: 'AMPP CORROSION 2026, paper C2026-00391', tp: ['Cracking, H₂ & CCS'], u: CA + 'ampp/proceedings-abstract/CONF_MAR26/2026/1/107499' },
+ { y: 2026, t: 'A Material Database for Hydrogen Pipeline Life Prediction', a: 'F. Ayello, T. Ramgopal (DNV) et al., with Sandia National Laboratories', v: 'AMPP CORROSION 2026', tp: ['Cracking, H₂ & CCS', 'ML / AI'], u: CA + 'ampp/proceedings-abstract/CONF_MAR26/2026/1/107464' }
+];
+const scholar = t => 'https://scholar.google.com/scholar?q=' + encodeURIComponent('"' + t + '"');
+const cite = p => `${p.a} (${p.y || 'n.d.'}). ${p.t}. ${p.v}.`;
+const card = (p, big) => `<article class="paper">${big ? `<span class="yr">${p.y}</span>` : ''}<span class="t">${esc(p.t)}</span><span class="a">${esc(p.a)}${big ? '' : ' · ' + (p.y || 'undated')}</span><span class="a">${esc(p.v)}</span>${p.s ? `<p class="s">${esc(p.s)}</p>` : ''}<div class="f">${p.tp.map(t => `<span class="ttag">${esc(t)}</span>`).join('')}<a href="${esc(p.u || scholar(p.t))}">${p.u ? 'Open' : 'Find on Scholar'}</a><button data-c="${esc(cite(p))}">Copy citation</button></div></article>`;
+$('mine').innerHTML = MINE.map(p => card(p, true)).join('');
+$('refnote').textContent = 'Also in your folder, by others: Zhigulina, Brown, Young, Singer, Nesic (2026) Effect of different H₂S and CO₂ concentrations on corrosion of mild steel at 120–160 °C, AMPP CORROSION 2026, paper C2026-00019.';
+const TOP = ['All', 'MIC', 'ML / AI', 'Internal', 'External', 'Failure analysis', 'Cracking, H₂ & CCS'];
+let pf = 'All';
+$('pchips').innerHTML = TOP.map(a => `<button class="chip" aria-pressed="${a === pf}" data-a="${esc(a)}">${esc(a)} (${a === 'All' ? DNV.length : DNV.filter(p => p.tp.includes(a)).length})</button>`).join('');
+$('pchips').onclick = e => { const b = e.target.closest('button'); if (!b) return; pf = b.dataset.a; open2.dnv = false; $('pchips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); prun(); };
+
+const open2 = { mine: false, dnv: false };
+function clamp2(id) {
+  const box = $(id), btn = $(id + 'More'), kids = [...box.children].filter(c => c.classList.contains('paper'));
+  const cols = Math.max(1, getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length), lim = cols * 2;
+  kids.forEach((c, i) => c.hidden = !open2[id] && i >= lim);
+  const extra = kids.length - lim;
+  btn.hidden = extra <= 0;
+  btn.textContent = open2[id] ? 'Show less' : `See more (${extra})`;
+}
+['mine', 'dnv'].forEach(id => { $(id + 'More').onclick = () => { open2[id] = !open2[id]; clamp2(id); if (!open2[id]) $(id).scrollIntoView({ block: 'nearest' }); }; });
+function prun() {
+  const q = $('pq').value.trim().toLowerCase();
+  const rows = DNV.filter(p => (pf === 'All' || p.tp.includes(pf)) && (!q || [p.t, p.a, p.v].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.y || 0) - (a.y || 0));
+  $('dnv').innerHTML = rows.map(p => card(p, false)).join('') || '<p>No paper matches.</p>';
+  $('pcount').textContent = rows.length + ' shown';
+  clamp2('dnv');
+}
+$('pq').addEventListener('input', () => { open2.dnv = false; prun(); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; navigator.clipboard?.writeText(b.dataset.c).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy citation', 1500); }).catch(() => { b.textContent = 'Copy blocked'; }); });
+
+srun(); prun(); run(); erun(); if (!flog.length) frun(true); else frun(false); if (!nlog.length) nrun(true); else nrun(false);
+$('nStd').textContent = STD.length + ' standards'; $('nPap').textContent = (MINE.length + DNV.length) + ' papers'; $('nMod').textContent = document.querySelectorAll('.msum tbody tr').length + ' models';
+const ro1 = new ResizeObserver(() => { run(); erun(); frun(false); nrun(false); }); ro1.observe($('s5'));
+clamp2('mine'); const ro2 = new ResizeObserver(() => { clamp2('mine'); clamp2('dnv'); }); ro2.observe($('mine')); ro2.observe($('dnv')); ro1.observe($('fig1')); ro1.observe($('fig3')); ro1.observe($('fig2'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { run(); erun(); frun(false); nrun(false); });
+new MutationObserver(() => { run(); erun(); frun(false); nrun(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+</script>
+</body>
+</html>
