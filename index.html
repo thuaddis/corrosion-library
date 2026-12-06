@@ -16,6 +16,11 @@
    LAYOUT laptop: inputs | chart | readouts in the red band; phone: title, chart, readouts, inputs */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#17222b,#e7ecef);--mute:light-dark(#5a6670,#9aa6af);--line:light-dark(#dfe4e8,#2a3238);--panel:light-dark(#f4f6f7,#192024);--ox:light-dark(#a8401c,#6e2810);--ox2:light-dark(#c8562b,#d36a3d);--pat:light-dark(#0e7c72,#3fb8ab);--steel:light-dark(#4b6476,#8fa9bb);--sig:#f2b705;--on:#fff7f2}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-palette=patina]{--ox:light-dark(#0e6b62,#0b4a44);--ox2:light-dark(#14907f,#3fb8ab);--pat:light-dark(#a8401c,#e0875a)}
+:root[data-palette=cobalt]{--ox:light-dark(#1f4e8c,#163a68);--ox2:light-dark(#2f6bbd,#6b9de0);--pat:light-dark(#b0661a,#e09a4f)}
+:root[data-palette=brass]{--ox:light-dark(#7d5810,#5c410c);--ox2:light-dark(#a87612,#e0aa3e);--pat:light-dark(#2d6a8a,#6fb0d2);--sig:#e8590c}
+:root[data-palette=graphite]{--ox:light-dark(#2b333a,#1c2227);--ox2:light-dark(#55636e,#9aa9b4);--pat:light-dark(#0e7c72,#3fb8ab);--panel:light-dark(#f2f3f4,#1a1d20)}
+:root[data-palette=forest]{--ox:light-dark(#2f5d2a,#1f3f1c);--ox2:light-dark(#4a8a3f,#7fc06f);--pat:light-dark(#8a4b14,#d9955a);--panel:light-dark(#f3f6f1,#171d16)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -30,6 +35,7 @@ button,input,select{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--sig);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>try{const t=JSON.parse(localStorage.getItem('corrlib-theme')||'{}');if(t.mode&&t.mode!=='auto')document.documentElement.dataset.theme=t.mode;if(t.palette&&t.palette!=='oxide')document.documentElement.dataset.palette=t.palette;}catch(e){}</script>
 </head>
 <body>
 
@@ -39,9 +45,21 @@ button,input,select{font:inherit;font-size:16px}
 .top nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .top nav a{color:var(--on);text-decoration:none;padding:8px 12px;border-radius:6px;font-weight:500}
 .top nav a:hover{background:rgba(255,255,255,.14)}
+.themer{display:flex;gap:6px;align-items:center}
+.themer label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.themer select{font-size:14px;color:var(--on);background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:6px 8px;cursor:pointer}
+.themer select option{color:var(--ink);background:var(--bg)}
+.swatch{width:14px;height:14px;border-radius:50%;background:var(--ox2);border:2px solid var(--on);flex:none}
 </style>
 <header class="top"><b>Corrosion Library</b>
-<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a></nav></header>
+<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a></nav>
+<div class="themer"><span class="swatch" aria-hidden="true"></span>
+<label for="th-pal">Colour theme</label><select id="th-pal"><option value="oxide">Oxide</option><option value="patina">Patina</option><option value="cobalt">Cobalt</option><option value="brass">Brass</option><option value="graphite">Graphite</option><option value="forest">Forest</option></select>
+<label for="th-mode">Light or dark mode</label><select id="th-mode"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<script>(()=>{const r=document.documentElement,p=document.getElementById('th-pal'),m=document.getElementById('th-mode');p.value=r.dataset.palette||'oxide';m.value=r.dataset.theme||'auto';
+const save=()=>{try{localStorage.setItem('corrlib-theme',JSON.stringify({palette:p.value,mode:m.value}))}catch(e){}};
+p.onchange=()=>{if(p.value==='oxide')delete r.dataset.palette;else r.dataset.palette=p.value;save()};
+m.onchange=()=>{if(m.value==='auto')delete r.dataset.theme;else r.dataset.theme=m.value;save()};})();</script></header>
 
 <style>
 .intro{background:var(--ox);color:var(--on);padding-top:22px;padding-bottom:30px}
@@ -1032,7 +1050,7 @@ $('nStd').textContent = STD.length + ' standards'; $('nPap').textContent = (MINE
 const ro1 = new ResizeObserver(() => { run(); erun(); frun(false); nrun(false); }); ro1.observe($('s5'));
 clamp2('mine'); const ro2 = new ResizeObserver(() => { clamp2('mine'); clamp2('dnv'); }); ro2.observe($('mine')); ro2.observe($('dnv')); ro1.observe($('fig1')); ro1.observe($('fig3')); ro1.observe($('fig2'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { run(); erun(); frun(false); nrun(false); });
-new MutationObserver(() => { run(); erun(); frun(false); nrun(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+new MutationObserver(() => { run(); erun(); frun(false); nrun(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
 }
 </script>
 </body>
