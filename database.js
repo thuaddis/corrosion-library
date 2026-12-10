@@ -85,8 +85,8 @@ function ladder(key) {
 const tip = document.createElement('div'); tip.className = 'dtip'; tip.hidden = true; document.body.appendChild(tip);
 function showTip(html, x, y) { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + 'px'; tip.style.top = (y + h + 20 > innerHeight ? y - h - 12 : y + 16) + 'px'; }
 const hideTip = () => { tip.hidden = true; };
-document.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (el && el.closest('#database')) showTip(el.dataset.tip, e.clientX, e.clientY); });
-document.addEventListener('pointermove', e => { const el = e.target.closest('[data-tip]'); if (el && el.closest('#database')) showTip(el.dataset.tip, e.clientX, e.clientY); else if (!e.target.closest('svg.dsc')) hideTip(); });
+document.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (el && el.closest('#database, #bayes')) showTip(el.dataset.tip, e.clientX, e.clientY); });
+document.addEventListener('pointermove', e => { const el = e.target.closest('[data-tip]'); if (el && el.closest('#database, #bayes')) showTip(el.dataset.tip, e.clientX, e.clientY); else if (!e.target.closest('svg.dsc')) hideTip(); });
 document.addEventListener('scroll', hideTip, { passive: true });
 
 /* ---------- scales ---------- */

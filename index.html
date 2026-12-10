@@ -52,7 +52,7 @@ button,input,select{font:inherit;font-size:16px}
 .swatch{width:14px;height:14px;border-radius:50%;background:var(--ox2);border:2px solid var(--on);flex:none}
 </style>
 <header class="top"><b>Thu Tran Addis</b>
-<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a><a href="#database">Database</a></nav>
+<nav aria-label="Sections"><a href="#standards">Standards</a><a href="#papers">Papers</a><a href="#models">Models</a><a href="#database">Database</a><a href="#bayes">Bayesian network</a></nav>
 <div class="themer"><span class="swatch" aria-hidden="true"></span>
 <label for="th-pal">Colour theme</label><select id="th-pal"><option value="oxide">Oxide</option><option value="patina">Patina</option><option value="cobalt">Cobalt</option><option value="brass">Brass</option><option value="graphite">Graphite</option><option value="forest">Forest</option></select>
 <label for="th-mode">Light or dark mode</label><select id="th-mode"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
@@ -65,8 +65,9 @@ m.onchange=()=>{if(m.value==='auto')delete r.dataset.theme;else r.dataset.theme=
 .intro{background:var(--ox);color:var(--on);padding-top:22px;padding-bottom:30px}
 .intro h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
 .intro p{color:#ffe2d4;max-width:70ch;margin:10px 0 18px}
-.jump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:1000px){.jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jump{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1000px){.jump{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .jump a{display:block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:14px 16px;color:var(--on);text-decoration:none}
 .jump a:hover{background:rgba(255,255,255,.18)}
 .jump b{display:block;font-family:Archivo,sans-serif;font-size:22px}
@@ -75,12 +76,13 @@ m.onchange=()=>{if(m.value==='auto')delete r.dataset.theme;else r.dataset.theme=
 </style>
 <section class="band intro"><div class="wrap">
 <h1>Corrosion library</h1>
-<p>Standards, papers, corrosion models and a database of external corrosion data</p>
+<p>Standards, papers, corrosion models, a database of external corrosion data and a Bayesian network model</p>
 <div class="jump">
  <a href="#standards"><b id="nStd">Standards</b><span>AMPP and DNV, filtered by threat</span></a>
  <a href="#papers"><b id="nPap">Papers</b><span>Corrosion papers by DNV</span></a>
  <a href="#models"><b id="nMod">Models</b><span>de Waard–Milliams, NORSOK, FREECORP, MULTICORP, OLI, erosion models and more</span></a>
  <a href="#database"><b id="nDb">Database</b><span>External corrosion data from 24 published sources</span></a>
+ <a href="#bayes"><b>Bayesian network</b><span>Soil inputs to pitting rate, with probability tables and validation</span></a>
 </div>
 </div></section>
 <style>
@@ -455,13 +457,13 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 </div>
 </div></section>
 <style>
-#database{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#ee7fac,#e24d8b)}
+#database,#bayes{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#ee7fac,#e24d8b)}
 .lv0{background:light-dark(#e9edf0,#2a3238);fill:light-dark(#e9edf0,#2a3238);color:var(--ink)}
 .lv1{background:light-dark(#f7dcc6,#4f3426);fill:light-dark(#f7dcc6,#4f3426);color:var(--ink)}
 .lv2{background:light-dark(#f0ab76,#7f4423);fill:light-dark(#f0ab76,#7f4423);color:light-dark(#17222b,#fff)}
 .lv3{background:light-dark(#d9632d,#b5552a);fill:light-dark(#d9632d,#b5552a);color:#fff}
 .lv4{background:light-dark(#9c2f17,#e0774a);fill:light-dark(#9c2f17,#e0774a);color:light-dark(#fff,#17222b)}
-#database h3.dbh{margin:44px 0 6px;font-size:26px;scroll-margin-top:70px}
+#database h3.dbh,#bayes h3.dbh{margin:44px 0 6px;font-size:26px;scroll-margin-top:70px}
 #database h4{font-size:22px;margin:0 0 4px}
 #database h5{font:700 16px Archivo,Inter,sans-serif;margin:0 0 10px}
 .dbbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
@@ -490,6 +492,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .lvk.sm{margin-bottom:6px}
 .dfoot{font-size:13px;color:var(--mute);margin:4px 0}
 .tbtn{align-self:flex-start;font-size:13px;min-height:34px;padding:5px 12px}
+.bnv-pt{cursor:default}.vr .rt{height:24px}.vr .mk2{position:absolute;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:var(--ink)}.vr .dm{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;transform:rotate(45deg);background:var(--c2);box-shadow:0 0 0 2px var(--bg)}.vr .dmr{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--c2);border-radius:2px}.vr .rt .rg.solo{background:var(--c1);opacity:.3;height:10px;margin-top:-5px}.ok{color:var(--good,#2e7d32)}.vd{font-weight:600}
 .dtab table{font-size:13px}.dtab td,.dtab th{padding:5px 8px}
 .rc{display:grid;grid-template-columns:minmax(110px,34%) 1fr;column-gap:12px;align-items:center}
 .rl{font-size:13px;line-height:1.3;padding:5px 0}.rl small{display:block;color:var(--mute);font-size:12px}
@@ -538,6 +541,23 @@ td.nb,.nb{font-variant-numeric:tabular-nums;white-space:nowrap}
 .dbt table{font-size:14px}.dbt th{position:sticky;top:0;background:var(--bg);z-index:1}
 #ds-meta{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}#ds-meta span{font-size:14px;color:var(--mute)}
 .srcf{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:6px 10px;min-height:36px;cursor:pointer;font-size:14px}
+#bn-net{position:relative;display:grid;grid-template-columns:1.05fr 1fr 1.05fr;gap:18px 56px;align-items:center;margin:4px 0 12px}
+.bnarrows{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.bncol{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.bnn{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+.bnn.bn-mid{border-color:var(--steel)}.bnn.bn-output{border:2px solid var(--ox2)}
+.bnn.has-ev{outline:3px solid color-mix(in srgb,var(--sig) 70%,transparent)}
+.bnh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.bnx{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;font-size:12px;padding:2px 8px;cursor:pointer}
+.bns{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 40px;gap:8px;align-items:center;width:100%;border:0;background:transparent;color:var(--ink);padding:3px 4px;border-radius:5px;cursor:pointer;font-size:13px;text-align:left;min-height:28px}
+.bns:hover{background:var(--panel)}.bns.on{background:color-mix(in srgb,var(--sig) 28%,transparent);font-weight:700}
+.bnb{height:10px;background:var(--panel);border-radius:3px;overflow:hidden}.bnb i{display:block;height:100%;background:var(--c1)}
+.bn-output .bnb i{background:var(--ox2)}.bn-mid .bnb i{background:var(--steel)}
+.bnp{text-align:right;font-variant-numeric:tabular-nums}
+.cpt{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.cpt summary{cursor:pointer;font-size:15px}.cpt table{font-size:13px;margin-top:6px}.cpt td,.cpt th{padding:5px 8px}
+.cpb{display:inline-block;width:36px;height:8px;margin-right:8px;border-radius:2px;background:linear-gradient(90deg,var(--c1) var(--w),var(--panel) var(--w));vertical-align:middle}
+@media(max-width:760px){#bn-net{grid-template-columns:1fr;gap:28px}}
 @media(max-width:1000px){.dgrid{grid-template-columns:1fr}}
 @media(max-width:760px){.ckwrap{grid-template-columns:1fr}#ck-form{position:static}.rc{grid-template-columns:minmax(90px,38%) 1fr}}
 </style>
@@ -579,6 +599,31 @@ td.nb,.nb{font-variant-numeric:tabular-nums;white-space:nowrap}
 <div id="src-list"></div>
 <p class="dfoot" id="db-meta" style="margin-top:16px"></p>
 </div></section>
+<section class="band" id="bayes"><div class="wrap">
+<h2>Bayesian network model</h2>
+<p class="lede">A simple probabilistic model of external pitting corrosion on buried steel: five soil inputs, two intermediate nodes and the corrosion rate, with every conditional probability table shown and the predictions checked against published rates.</p>
+<div class="sub-nav dark" style="margin:0"><a href="#bn-model">The network</a><a href="#bn-tables">Probability tables</a><a href="#bn-valid">Validation</a></div>
+
+<h3 class="dbh" id="bn-model">The network</h3>
+<p class="lede" style="margin-top:0">A simple network for the external pitting rate of bare buried steel (no coating, no CP), built from the <a href="#database">corrosion database</a>. Click a state to set it as known; click it again to clear. You can also click a corrosion-rate band to reason backwards: the inputs then show which conditions most likely produced it.</p>
+<div class="tiles" id="bn-out"></div>
+<div id="bn-net"></div>
+<div class="dbtools"><button type="button" class="ghost" id="bn-reset">Clear all evidence</button><button type="button" class="ghost" id="bn-csv">Download CPTs (CSV)</button></div>
+<p class="dfoot" id="bn-check"></p>
+<h3 class="dbh" id="bn-tables">Conditional probability tables</h3>
+<div id="bn-cpts"></div>
+<p class="dfoot">Screening model for learning and ranking, not for design. The aggressiveness table comes straight from EN 12501-2 and the priors from the site datasets. The MIC table and the rate factors are judgment calibrated to the data, as each table's note explains.</p>
+<h3 class="dbh" id="bn-valid">Validation against published results</h3>
+<p class="lede" style="margin-top:0">Every published rate in the corrosion database that can be matched to the network's inputs, run through the network and compared. Pitting rates are compared directly; general (uniform) rates should sit below the network, which predicts the maximum pitting rate. Rebuilt by <code>tools/validate_bn.py</code>.</p>
+<div class="tiles" id="bnv-tiles"></div>
+<div class="dgrid">
+ <figure class="dcard"><figcaption><b>NBS burial sites: predicted vs measured pitting rate</b><span id="bnv-sc-cap"></span></figcaption><div class="dleg" id="bnv-leg"></div><div class="dfig" id="bnv-sc"><svg class="dsc" role="img" aria-label="Predicted vs measured pitting rate at 35 NBS burial sites"></svg></div><p class="dfoot">Dot = network median given each site's resistivity, pH and soil type (bacteria and sulfate unknown); whisker = 10–90% range. Dashed line = perfect prediction; shaded band = within a factor of 2.</p></figure>
+ <figure class="dcard"><figcaption><b>Published pitting rates vs the network</b><span>Bar = network 10–90% range for the same conditions, tick = network value compared, diamond = published value or range.</span></figcaption><div id="bnv-rows"></div></figure>
+</div>
+<details class="cpt" open><summary><b>All published comparisons</b> <span class="mute" id="bnv-tab-sum"></span></summary><div class="scroll dtab"><table id="bnv-table"></table></div></details>
+<details class="cpt"><summary><b>Conditional checks</b> <span class="mute">resistivity, soil type, bacteria, LPR dig sites</span></summary><div id="bnv-cond"></div></details>
+<div id="bnv-find"></div>
+</div></section>
 <style>
 footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 footer p{max-width:90ch;margin:6px auto}
@@ -586,8 +631,11 @@ footer p{max-width:90ch;margin:6px auto}
 <footer><div class="wrap"><p>Model results are bare-steel screening estimates rebuilt from published equations. They are not the official NORSOK, FREECORP, Cassandra or SPPS software and leave out inhibition, oil wetting, H₂S and top-of-line effects. Verify against the original sources before design use.</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="data/corrosion-db.js?v=2"></script>
-<script src="database.js?v=2" defer></script>
+<script src="data/corrosion-db.js?v=5"></script>
+<script src="data/bn-model.js?v=5"></script>
+<script src="data/bn-validation.js?v=5"></script>
+<script src="database.js?v=5" defer></script>
+<script src="bn.js?v=5" defer></script>
 <script>
 /* Corrosion & erosion models — reimplemented from published equations. */
 const M = (() => {
